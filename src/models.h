@@ -145,4 +145,23 @@ struct ImportResult {
     std::vector<std::string> errors;
 };
 
+// 批量导入用的原始账号信息（尚未校验与哈希）
+struct StudentRegistration {
+    std::string studentNo;
+    std::string name;
+    std::string gender;
+    std::string gradeName;
+    std::string className;
+    std::string phone;
+    std::string password;
+};
+
+struct TeacherRegistration {
+    std::string teacherNo;
+    std::string name;
+    std::string managedClass;
+    std::string phone;
+    std::string password;
+};
+
 }

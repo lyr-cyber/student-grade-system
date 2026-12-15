@@ -1249,11 +1249,31 @@ void GradeSystem::addStudent(const std::string& studentNoIn,
                              const std::string& phone,
                              const std::string& password) {
     requireAdmin();
-    std::string studentNo = util::trim(studentNoIn);
-    std::string nameValue = util::trim(name);
-    std::string gradeValue = util::trim(gradeName);
-    std::string classValue = util::trim(className);
-    std::string phoneValue = util::trim(phone);
+    StudentRegistration reg;
+    reg.studentNo = studentNoIn;
+    reg.name = name;
+    reg.gender = gender;
+    reg.gradeName = gradeName;
+    reg.className = className;
+    reg.phone = phone;
+    reg.password = password;
+    Student student = prepareStudent(reg);
+    const std::string account = student.studentNo();
+    const std::string displayName = student.name();
+    const std::string classValue = student.className();
+    students_.push_back(std::move(student));
+    saveUsers();
+    logAction("新增学生账号",
+              "学号 " + account + "，姓名 " + displayName + "，班级 " +
+                  classValue);
+}
+
+Student GradeSystem::prepareStudent(const StudentRegistration& reg) {
+    std::string studentNo = util::trim(reg.studentNo);
+    std::string nameValue = util::trim(reg.name);
+    std::string gradeValue = util::trim(reg.gradeName);
+    std::string classValue = util::trim(reg.className);
+    std::string phoneValue = util::trim(reg.phone);
 
     if (!util::isValidAccount(studentNo)) {
         throw ValidationException(
@@ -1265,7 +1285,7 @@ void GradeSystem::addStudent(const std::string& studentNoIn,
     if (!util::isValidName(nameValue)) {
         throw ValidationException("姓名不合法");
     }
-    if (!isGenderValue(gender)) {
+    if (!isGenderValue(reg.gender)) {
         throw ValidationException("性别只能为 男 / 女 / 其他");
     }
     if (gradeValue.empty() || gradeValue.size() > 40) {
@@ -1278,17 +1298,37 @@ void GradeSystem::addStudent(const std::string& studentNoIn,
     if (!util::isValidPhone(phoneValue)) {
         throw ValidationException("联系方式格式不合法");
     }
-    if (!util::isValidPassword(password)) {
+    if (!util::isValidPassword(reg.password)) {
         throw ValidationException("初始密码长度需为 6-32 位");
     }
+    return Student(studentNo, util::makeStoredPassword(reg.password),
+                   nameValue, reg.gender, gradeValue, classValue, phoneValue);
+}
 
-    students_.emplace_back(studentNo, util::makeStoredPassword(password),
-                           nameValue, gender, gradeValue, classValue,
-                           phoneValue);
-    saveUsers();
-    logAction("新增学生账号",
-              "学号 " + studentNo + "，姓名 " + nameValue + "，班级 " +
-                  classValue);
+int GradeSystem::addStudentsBatch(
+    const std::vector<StudentRegistration>& rows,
+    std::vector<std::pair<size_t, std::string>>& failures) {
+    requireAdmin();
+    int added = 0;
+    for (size_t i = 0; i < rows.size(); ++i) {
+        try {
+            Student student = prepareStudent(rows[i]);
+            const std::string account = student.studentNo();
+            const std::string displayName = student.name();
+            const std::string classValue = student.className();
+            students_.push_back(std::move(student));
+            logAction("新增学生账号",
+                      "学号 " + account + "，姓名 " + displayName +
+                          "，班级 " + classValue);
+            ++added;
+        } catch (const AppException& e) {
+            failures.emplace_back(i, e.what());
+        }
+    }
+    // 关键优化：合法行全部加入内存后整批只写一次 users.txt，
+    // 避免逐条 addStudent 时每次全量重写文件造成的 O(N²) 磁盘写入。
+    if (added > 0) saveUsers();
+    return added;
 }
 
 void GradeSystem::addTeacher(const std::string& teacherNoIn,
@@ -1297,10 +1337,28 @@ void GradeSystem::addTeacher(const std::string& teacherNoIn,
                              const std::string& phone,
                              const std::string& password) {
     requireAdmin();
-    std::string teacherNo = util::trim(teacherNoIn);
-    std::string nameValue = util::trim(name);
-    std::string classValue = util::trim(managedClass);
-    std::string phoneValue = util::trim(phone);
+    TeacherRegistration reg;
+    reg.teacherNo = teacherNoIn;
+    reg.name = name;
+    reg.managedClass = managedClass;
+    reg.phone = phone;
+    reg.password = password;
+    Teacher teacher = prepareTeacher(reg);
+    const std::string account = teacher.teacherNo();
+    const std::string displayName = teacher.name();
+    const std::string classValue = teacher.managedClass();
+    teachers_.push_back(std::move(teacher));
+    saveUsers();
+    logAction("新增教师账号",
+              "工号 " + account + "，姓名 " + displayName + "，管理班级 " +
+                  classValue);
+}
+
+Teacher GradeSystem::prepareTeacher(const TeacherRegistration& reg) {
+    std::string teacherNo = util::trim(reg.teacherNo);
+    std::string nameValue = util::trim(reg.name);
+    std::string classValue = util::trim(reg.managedClass);
+    std::string phoneValue = util::trim(reg.phone);
 
     if (!util::isValidAccount(teacherNo)) {
         throw ValidationException(
@@ -1319,16 +1377,35 @@ void GradeSystem::addTeacher(const std::string& teacherNoIn,
     if (!util::isValidPhone(phoneValue)) {
         throw ValidationException("联系方式格式不合法");
     }
-    if (!util::isValidPassword(password)) {
+    if (!util::isValidPassword(reg.password)) {
         throw ValidationException("初始密码长度需为 6-32 位");
     }
+    return Teacher(teacherNo, util::makeStoredPassword(reg.password),
+                   nameValue, classValue, phoneValue);
+}
 
-    teachers_.emplace_back(teacherNo, util::makeStoredPassword(password),
-                           nameValue, classValue, phoneValue);
-    saveUsers();
-    logAction("新增教师账号",
-              "工号 " + teacherNo + "，姓名 " + nameValue + "，管理班级 " +
-                  classValue);
+int GradeSystem::addTeachersBatch(
+    const std::vector<TeacherRegistration>& rows,
+    std::vector<std::pair<size_t, std::string>>& failures) {
+    requireAdmin();
+    int added = 0;
+    for (size_t i = 0; i < rows.size(); ++i) {
+        try {
+            Teacher teacher = prepareTeacher(rows[i]);
+            const std::string account = teacher.teacherNo();
+            const std::string displayName = teacher.name();
+            const std::string classValue = teacher.managedClass();
+            teachers_.push_back(std::move(teacher));
+            logAction("新增教师账号",
+                      "工号 " + account + "，姓名 " + displayName +
+                          "，管理班级 " + classValue);
+            ++added;
+        } catch (const AppException& e) {
+            failures.emplace_back(i, e.what());
+        }
+    }
+    if (added > 0) saveUsers();
+    return added;
 }
 
 void GradeSystem::removeStudent(const std::string& studentNo) {

@@ -78,6 +78,13 @@ public:
     void addTeacher(const std::string& teacherNo, const std::string& name,
                     const std::string& managedClass, const std::string& phone,
                     const std::string& password);
+    // 批量新增学生/教师账号：逐条校验并加入内存，整批只写一次 users.txt
+    // （避免逐条保存造成 N 次全量重写，磁盘写入量由 O(N²) 降为 O(N)）。
+    // 返回成功新增的数量；失败条目以 (输入下标, 错误信息) 追加到 failures。
+    int addStudentsBatch(const std::vector<StudentRegistration>& rows,
+                         std::vector<std::pair<size_t, std::string>>& failures);
+    int addTeachersBatch(const std::vector<TeacherRegistration>& rows,
+                         std::vector<std::pair<size_t, std::string>>& failures);
     void removeStudent(const std::string& studentNo);
     void removeTeacher(const std::string& teacherNo);
     void setAccountActive(const std::string& account, bool active);
@@ -125,6 +132,9 @@ private:
 
     Student* findStudentMutable(const std::string& studentNo);
     Teacher* findTeacherMutable(const std::string& teacherNo);
+    // 校验一条账号注册信息并构造模型对象（不做落盘），供新增与批量导入共用
+    Student prepareStudent(const StudentRegistration& reg);
+    Teacher prepareTeacher(const TeacherRegistration& reg);
     const Subject* findSubject(const std::string& name) const;
     ClassDataset buildDataset(const std::string& className) const;
 
