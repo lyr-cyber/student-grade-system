@@ -16,6 +16,7 @@ add_executable(StudentGradeSystem
     src/ConsoleUI.cpp
     src/ConsoleUIStudent.cpp
     src/ConsoleUITeacher.cpp
+    src/ConsoleUIAdmin.cpp
     src/parse.cpp
 )
 
