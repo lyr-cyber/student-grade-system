@@ -1,5 +1,7 @@
 #include "utils.h"
 
+#include "sha256.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cerrno>
@@ -474,23 +476,72 @@ std::string hashPassword(const std::string& password,
     return oss.str();
 }
 
+namespace {
+
+constexpr int kPasswordV2Iterations = 20000;
+constexpr const char kPasswordV2Prefix[] = "v2$";
+
+std::string hexEncodeRaw(const std::string& raw) {
+    static const char kHexDigits[] = "0123456789abcdef";
+    std::string out;
+    out.reserve(raw.size() * 2);
+    for (unsigned char c : raw) {
+        out.push_back(kHexDigits[c >> 4]);
+        out.push_back(kHexDigits[c & 0x0F]);
+    }
+    return out;
+}
+
+bool constantTimeEquals(const std::string& a, const std::string& b) {
+    if (a.size() != b.size()) return false;
+    unsigned char diff = 0;
+    for (size_t i = 0; i < a.size(); ++i) {
+        diff |= static_cast<unsigned char>(a[i] ^ b[i]);
+    }
+    return diff == 0;
+}
+
+}  // namespace
+
+std::string hashPasswordV2(const std::string& password,
+                           const std::string& salt) {
+    // 多轮迭代：h0 = SHA256(salt + "|" + password)；
+    // h(i) = SHA256(h(i-1) 的 32 字节原始摘要 + salt + "|" + password)
+    const std::string base = salt + "|" + password;
+    std::string digest = crypto::sha256Raw(base);
+    for (int i = 1; i < kPasswordV2Iterations; ++i) {
+        digest = crypto::sha256Raw(digest + base);
+    }
+    return hexEncodeRaw(digest);
+}
+
 std::string makeStoredPassword(const std::string& password) {
     std::string salt = generateSalt();
-    return salt + "$" + hashPassword(password, salt);
+    return std::string(kPasswordV2Prefix) + salt + "$" +
+           hashPasswordV2(password, salt);
+}
+
+bool isLegacyPasswordHash(const std::string& stored) {
+    return stored.rfind(kPasswordV2Prefix, 0) != 0;
 }
 
 bool verifyPassword(const std::string& password, const std::string& stored) {
+    if (stored.rfind(kPasswordV2Prefix, 0) == 0) {
+        // 新版格式：v2$<salt>$<hash>
+        std::string rest = stored.substr(sizeof(kPasswordV2Prefix) - 1);
+        size_t pos = rest.find('$');
+        if (pos == std::string::npos || pos == 0) return false;
+        std::string salt = rest.substr(0, pos);
+        std::string expected = rest.substr(pos + 1);
+        if (expected.empty()) return false;
+        return constantTimeEquals(expected, hashPasswordV2(password, salt));
+    }
+    // 旧版格式：<salt>$<hash>（FNV-1a 迭代），保持向后兼容
     size_t pos = stored.find('$');
     if (pos == std::string::npos) return false;
     std::string salt = stored.substr(0, pos);
     std::string expected = stored.substr(pos + 1);
-    std::string actual = hashPassword(password, salt);
-    if (expected.size() != actual.size()) return false;
-    unsigned char diff = 0;
-    for (size_t i = 0; i < expected.size(); ++i) {
-        diff |= static_cast<unsigned char>(expected[i] ^ actual[i]);
-    }
-    return diff == 0;
+    return constantTimeEquals(expected, hashPassword(password, salt));
 }
 
 bool containsPipe(const std::string& s) {

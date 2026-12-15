@@ -123,6 +123,48 @@ SGS_TEST(password_verify_rejects_malformed_stored_value) {
     SGS_CHECK(!util::verifyPassword("x", "noseparator"));
     SGS_CHECK(!util::verifyPassword("x", "salt$"));
     SGS_CHECK(!util::verifyPassword("x", "$hash"));
+    SGS_CHECK(!util::verifyPassword("x", "v2$"));
+    SGS_CHECK(!util::verifyPassword("x", "v2$salt"));
+    SGS_CHECK(!util::verifyPassword("x", "v2$salt$"));
+    SGS_CHECK(!util::verifyPassword("x", "v2$$hash"));
+}
+
+SGS_TEST(password_v2_format_and_verification) {
+    std::string stored = util::makeStoredPassword("secret123");
+    // 格式：v2$<16位十六进制盐>$<64位十六进制哈希>
+    SGS_CHECK(stored.rfind("v2$", 0) == 0);
+    SGS_CHECK(!util::isLegacyPasswordHash(stored));
+    std::string rest = stored.substr(3);
+    size_t pos = rest.find('$');
+    SGS_CHECK(pos != std::string::npos);
+    std::string salt = rest.substr(0, pos);
+    std::string hash = rest.substr(pos + 1);
+    SGS_CHECK_EQ(salt.size(), size_t(16));
+    SGS_CHECK_EQ(hash.size(), size_t(64));
+    SGS_CHECK_EQ(util::hashPasswordV2("secret123", salt), hash);
+    SGS_CHECK(util::verifyPassword("secret123", stored));
+    SGS_CHECK(!util::verifyPassword("secret124", stored));
+}
+
+SGS_TEST(password_hash_v2_changes_with_salt_and_password) {
+    std::string a = util::hashPasswordV2("secret123", "s1");
+    std::string b = util::hashPasswordV2("secret123", "s2");
+    std::string c = util::hashPasswordV2("secret124", "s1");
+    SGS_CHECK_EQ(a.size(), size_t(64));
+    SGS_CHECK(a != b);
+    SGS_CHECK(a != c);
+    SGS_CHECK_EQ(a, util::hashPasswordV2("secret123", "s1"));
+}
+
+SGS_TEST(password_verify_supports_legacy_hash) {
+    const std::string salt = "0123456789abcdef";
+    const std::string legacy =
+        salt + "$" + util::hashPassword("secret123", salt);
+    SGS_CHECK(util::isLegacyPasswordHash(legacy));
+    SGS_CHECK(!util::isLegacyPasswordHash("v2$" + salt + "$" +
+                                          std::string(64, 'a')));
+    SGS_CHECK(util::verifyPassword("secret123", legacy));
+    SGS_CHECK(!util::verifyPassword("secret124", legacy));
 }
 
 SGS_TEST(account_validation) {
