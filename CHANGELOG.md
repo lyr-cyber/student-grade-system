@@ -4,7 +4,15 @@
 
 ## [未发布]
 
-后续迭代计划：界面模块拆分、密码哈希升级、学号修改、CSV 导出等。
+后续迭代计划：密码哈希升级、学号修改、CSV 导出等。
+
+## [v1.4.0] - 2026-12-15
+
+### 重构
+
+- 将 2100 余行的 `ConsoleUI.cpp` 按职责拆分为 4 个实现文件：核心与公共查询（`ConsoleUI.cpp`）、学生菜单（`ConsoleUIStudent.cpp`）、教师菜单（`ConsoleUITeacher.cpp`）、管理员菜单（`ConsoleUIAdmin.cpp`）
+- 抽出界面层共用的辅助函数到头文件 `ConsoleUIHelpers.h`（inline 实现），避免拆分后的重复实现
+- 行为与界面输出保持不变，三种角色菜单逐一验证通过，全部单元测试通过
 
 ## [v1.3.0] - 2026-12-15
 
@@ -49,6 +57,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.4.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.4.0
 [v1.3.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.3.0
 [v1.2.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.2.0
 [v1.1.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.1.0
