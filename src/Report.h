@@ -26,6 +26,9 @@ std::string exportClassRoster(const GradeSystem& system,
                               const std::string& className);
 std::string exportClassGrades(const GradeSystem& system,
                               const std::string& className);
+// 导出班级成绩为 CSV（矩阵格式，带 UTF-8 BOM，可直接用于批量导入）
+std::string exportClassGradesCsv(const GradeSystem& system,
+                                 const std::string& className);
 std::string exportClassRanking(const GradeSystem& system,
                                const std::string& className, RankSort sort,
                                const std::string& subject = "",

@@ -48,6 +48,7 @@ add_executable(sgs_tests
     tests/test_sha256.cpp
     tests/test_legacy_password.cpp
     tests/test_change_student_no.cpp
+    tests/test_csv_export.cpp
     src/utils.cpp
     src/statistics.cpp
     src/storage.cpp
@@ -55,6 +56,7 @@ add_executable(sgs_tests
     src/logger.cpp
     src/GradeSystem.cpp
     src/sha256.cpp
+    src/Report.cpp
 )
 
 target_include_directories(sgs_tests PRIVATE src tests)

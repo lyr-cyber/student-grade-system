@@ -832,8 +832,9 @@ void ConsoleUI::adminStatistics() {
                   << "  5. 导出班级全科成绩单\n"
                   << "  6. 导出班级排名表\n"
                   << "  7. 导出班级统计报表\n"
+                  << "  8. 导出班级成绩 CSV（可直接再导入）\n"
                   << "  0. 返回\n\n";
-        int choice = util::readInt("请选择 [0-7]: ", 0, 7);
+        int choice = util::readInt("请选择 [0-8]: ", 0, 8);
         if (choice == 0) return;
         switch (choice) {
             case 1:
@@ -899,6 +900,17 @@ void ConsoleUI::adminStatistics() {
                     system_.logAction("导出班级数据", "统计报表 " + path);
                     util::showSuccess("统计报表已导出：");
                     std::cout << "  " << path << "\n";
+                });
+                break;
+            case 8:
+                runGuarded([&] {
+                    std::string path =
+                        report::exportClassGradesCsv(system_, *className);
+                    system_.logAction("导出班级数据", "成绩 CSV " + path);
+                    util::showSuccess("班级成绩 CSV 已导出：");
+                    std::cout << "  " << path << "\n";
+                    util::showInfo(
+                        "该 CSV 可直接放入 import/ 目录作为矩阵格式文件重新导入。");
                 });
                 break;
             default:

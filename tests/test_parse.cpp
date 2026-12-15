@@ -105,3 +105,40 @@ SGS_TEST(parse_quoted_matrix_row) {
     SGS_CHECK_EQ(fields[2], std::string("88.0"));
     SGS_CHECK_EQ(fields[3], std::string("92.0"));
 }
+
+SGS_TEST(parse_join_row_plain_fields) {
+    SGS_CHECK_EQ(parse::joinRow({"学号", "姓名", "语文"}),
+                 std::string("学号,姓名,语文"));
+    SGS_CHECK_EQ(parse::joinRow({"a", "b"}, '|'), std::string("a|b"));
+    SGS_CHECK_EQ(parse::joinRow({}), std::string(""));
+}
+
+SGS_TEST(parse_join_row_quotes_special_fields) {
+    std::vector<std::string> fields = {"S2301001", "张,伟", "a\"b",
+                                       "x|y",      " 空格 ", ""};
+    std::string line = parse::joinRow(fields, ',');
+    SGS_CHECK_EQ(line,
+                 std::string("S2301001,\"张,伟\",\"a\"\"b\",\"x|y\",\" 空格 \","));
+    // 指定分隔符解析可原样还原
+    auto parsed = parse::splitRow(line, ',');
+    SGS_CHECK_EQ(parsed.size(), fields.size());
+    for (size_t i = 0; i < fields.size(); ++i) {
+        SGS_CHECK_EQ(parsed[i], fields[i]);
+    }
+    // 自动分隔符检测同样能还原（引号内的 | 不干扰逗号识别）
+    auto autoParsed = parse::splitRow(line);
+    SGS_CHECK_EQ(autoParsed.size(), fields.size());
+    SGS_CHECK_EQ(autoParsed[3], std::string("x|y"));
+}
+
+SGS_TEST(parse_join_row_roundtrip_with_chinese_names) {
+    std::vector<std::string> fields = {"S2301001", "张伟", "88.0", "92.0",
+                                       "85.0",     "79.0", ""};
+    std::string line = parse::joinRow(fields, ',');
+    SGS_CHECK_EQ(line, std::string("S2301001,张伟,88.0,92.0,85.0,79.0,"));
+    auto parsed = parse::splitRow(line);
+    SGS_CHECK_EQ(parsed.size(), fields.size());
+    for (size_t i = 0; i < fields.size(); ++i) {
+        SGS_CHECK_EQ(parsed[i], fields[i]);
+    }
+}

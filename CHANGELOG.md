@@ -4,7 +4,20 @@
 
 ## [未发布]
 
-后续迭代计划：CSV 导出、文档完善等。
+后续迭代计划：文档完善与版本总结。
+
+## [v1.7.0] - 2026-12-15
+
+### 新增
+
+- 班级成绩 CSV 导出 `report::exportClassGradesCsv`：矩阵格式（`学号,姓名,各科成绩`），带 UTF-8 BOM（Excel 直接打开不乱码），空成绩导出为空单元格
+- `parse::joinRow`：CSV 字段编码（含分隔符类字符、引号或首尾空白的字段自动加引号，`"` 转义为 `""`），与 `splitRow` 构成可逆往返
+- 教师「导出班级数据」菜单与管理员「班级统计与可视化」菜单新增「导出班级成绩 CSV」入口
+- 新增 CSV 导出格式、导出后再导入一致性、特殊字段转义测试
+
+### 变更
+
+- README 导出文件说明补充 CSV 导出与再导入用法
 
 ## [v1.6.0] - 2026-12-15
 
@@ -85,6 +98,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.7.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.7.0
 [v1.6.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.6.0
 [v1.5.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.5.0
 [v1.4.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.4.0
