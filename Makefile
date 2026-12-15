@@ -5,19 +5,29 @@ TARGET    = StudentGradeSystem.exe
 SOURCES   = src/main.cpp src/utils.cpp src/storage.cpp src/logger.cpp \
             src/statistics.cpp src/GradeSystem.cpp src/Report.cpp \
             src/ConsoleUI.cpp
+# 单元测试：不依赖 GradeSystem / Report / ConsoleUI，编译更快
+TESTS        = tests/test_main.cpp tests/test_utils.cpp
+TEST_SOURCES = $(TESTS) src/utils.cpp
+TEST_TARGET  = sgs_tests.exe
 
 all: $(TARGET)
 
 $(TARGET): $(SOURCES)
 	$(CXX) $(CXXFLAGS) $(SOURCES) -o $@ $(LDFLAGS)
 
+$(TEST_TARGET): $(TEST_SOURCES)
+	$(CXX) $(CXXFLAGS) -Itests $(TEST_SOURCES) -o $@ $(LDFLAGS)
+
+test: $(TEST_TARGET)
+	./$(TEST_TARGET)
+
 run: $(TARGET)
 	./$(TARGET)
 
 clean:
-	rm -f $(TARGET)
+	rm -f $(TARGET) $(TEST_TARGET)
 
 distclean: clean
 	rm -rf data exports reports import _testdata
 
-.PHONY: all run clean distclean
+.PHONY: all run test clean distclean
