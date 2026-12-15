@@ -4,7 +4,14 @@
 
 ## [未发布]
 
-后续迭代计划：持续集成、导入解析增强、界面模块拆分、密码哈希升级、学号修改、CSV 导出等。
+后续迭代计划：导入解析增强、界面模块拆分、密码哈希升级、学号修改、CSV 导出等。
+
+## [v1.2.0] - 2026-12-15
+
+### 新增
+
+- GitHub Actions 持续集成（`.github/workflows/ci.yml`）：每次推送 / PR 自动在 Ubuntu 上用 CMake 编译并运行全部单元测试
+- README 顶部显示 CI 构建状态徽章
 
 ## [v1.1.0] - 2026-12-15
 
@@ -29,5 +36,6 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.2.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.2.0
 [v1.1.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.1.0
 [v1.0.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.0.0
