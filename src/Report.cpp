@@ -347,6 +347,24 @@ std::string buildStatsText(const GradeSystem& system,
         << (stats.overallGraded > 0 ? fmt(stats.overallPassRate) + "%" : "—")
         << "\n";
     out << "班级人均总分：" << fmt(stats.averageOfStudentTotals) << "\n";
+    out << "优秀（≥90 分）" << stats.overallExcellent << " 条，整体优秀率 "
+        << (stats.overallGraded > 0 ? fmt(stats.overallExcellentRate) + "%"
+                                    : "—")
+        << "\n";
+    out << "--------------------------------------------------------------\n";
+    out << "各科离散程度与优秀率：\n";
+    out << util::padRight("科目", 12) << util::padLeft("中位数", 10)
+        << util::padLeft("标准差", 10) << util::padLeft("优秀人数", 10)
+        << util::padLeft("优秀率", 10) << "\n";
+    for (const auto& item : stats.subjects) {
+        out << util::padRight(item.subject, 12)
+            << util::padLeft(item.graded > 0 ? fmt(item.median) : "—", 10)
+            << util::padLeft(item.graded > 0 ? fmt(item.stdDev, 2) : "—", 10)
+            << util::padLeft(std::to_string(item.excellentCount), 10)
+            << util::padLeft(
+                   item.graded > 0 ? fmt(item.excellentRate) + "%" : "—", 10)
+            << "\n";
+    }
     out << "--------------------------------------------------------------\n";
     out << "成绩分布（按学生平均分）：\n";
     for (const auto& bucket : stats.distribution) {
@@ -553,6 +571,8 @@ std::string buildHtml(const GradeSystem& system,
          stats.overallGraded > 0 ? fmt(stats.overallLowest) : "—");
     card("整体及格率",
          stats.overallGraded > 0 ? fmt(stats.overallPassRate) + "%" : "—");
+    card("整体优秀率",
+         stats.overallGraded > 0 ? fmt(stats.overallExcellentRate) + "%" : "—");
     card("人均总分", fmt(stats.averageOfStudentTotals));
     out << "</div>\n";
 
@@ -578,7 +598,9 @@ std::string buildHtml(const GradeSystem& system,
     out << "<h2>科目统计</h2>\n<div class=\"table-wrap\"><table>\n"
         << "<thead><tr><th>科目</th><th>学分</th><th>已录入</th>"
            "<th>缺考</th><th>平均分</th><th>最高分</th><th>最低分</th>"
-           "<th>及格人数</th><th>不及格人数</th><th>及格率</th></tr></thead>\n"
+           "<th>中位数</th><th>标准差</th>"
+           "<th>及格人数</th><th>不及格人数</th><th>及格率</th>"
+           "<th>优秀率</th></tr></thead>\n"
         << "<tbody>\n";
     for (const auto& item : stats.subjects) {
         out << "<tr><td>" << htmlEscape(item.subject) << "</td><td>"
@@ -587,9 +609,13 @@ std::string buildHtml(const GradeSystem& system,
             << (item.graded > 0 ? fmt(item.average) : "—")
             << "</td><td>" << (item.graded > 0 ? fmt(item.highest) : "—")
             << "</td><td>" << (item.graded > 0 ? fmt(item.lowest) : "—")
+            << "</td><td>" << (item.graded > 0 ? fmt(item.median) : "—")
+            << "</td><td>" << (item.graded > 0 ? fmt(item.stdDev, 2) : "—")
             << "</td><td>" << item.passCount << "</td><td>"
             << item.failCount << "</td><td>"
             << (item.graded > 0 ? fmt(item.passRate) + "%" : "—")
+            << "</td><td>"
+            << (item.graded > 0 ? fmt(item.excellentRate) + "%" : "—")
             << "</td></tr>\n";
     }
     out << "</tbody>\n</table></div>\n";
@@ -691,6 +717,28 @@ void printClassStatistics(const GradeSystem& system,
                       : "—")
               << "；班级人均总分：" << fmt(stats.averageOfStudentTotals)
               << "\n";
+    util::showLine('-', 88);
+    std::cout << "各科离散程度与优秀率：\n"
+              << util::padRight("科目", 12) << util::padLeft("中位数", 10)
+              << util::padLeft("标准差", 10) << util::padLeft("优秀人数", 10)
+              << util::padLeft("优秀率", 10) << "\n";
+    for (const auto& item : stats.subjects) {
+        std::cout << util::padRight(item.subject, 12)
+                  << util::padLeft(item.graded > 0 ? fmt(item.median) : "—",
+                                   10)
+                  << util::padLeft(item.graded > 0 ? fmt(item.stdDev, 2) : "—",
+                                   10)
+                  << util::padLeft(std::to_string(item.excellentCount), 10)
+                  << util::padLeft(
+                         item.graded > 0 ? fmt(item.excellentRate) + "%" : "—",
+                         10)
+                  << "\n";
+    }
+    std::cout << "全班优秀（≥90 分）" << stats.overallExcellent << " 条，优秀率 "
+              << (stats.overallGraded > 0
+                      ? fmt(stats.overallExcellentRate) + "%"
+                      : "—")
+              << "；标准差越大表示成绩越参差。\n";
     printDistribution(stats.distribution, "成绩分布（按学生平均分）：");
 }
 
