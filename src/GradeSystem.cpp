@@ -481,6 +481,41 @@ const User* GradeSystem::login(const std::string& account,
         return fail("账号或密码错误");
     }
 
+    // 旧版密码哈希（FNV-1a）在登录成功后透明升级为新版 v2（SHA-256 迭代），
+    // 用户无需任何额外操作。
+    if (util::isLegacyPasswordHash(user->passwordHash())) {
+        std::string upgraded = util::makeStoredPassword(password);
+        bool changed = false;
+        for (auto& student : students_) {
+            if (&student == user) {
+                student.setPasswordHash(upgraded);
+                changed = true;
+            }
+        }
+        for (auto& teacher : teachers_) {
+            if (&teacher == user) {
+                teacher.setPasswordHash(upgraded);
+                changed = true;
+            }
+        }
+        for (auto& admin : admins_) {
+            if (&admin == user) {
+                admin.setPasswordHash(upgraded);
+                changed = true;
+            }
+        }
+        if (changed) {
+            try {
+                saveUsers();
+            } catch (...) {
+                // 保存失败不影响本次登录，内存中的新哈希会在下次保存时落盘
+            }
+            user = findAnyUser(acc);
+            operationLog_.append(acc, role, "密码哈希升级",
+                                 "旧版哈希已升级为 v2（SHA-256 迭代）");
+        }
+    }
+
     sessionAccount_ = user->account();
     sessionRole_ = user->role();
     recordLoginAttempt(acc, role, true);

@@ -43,9 +43,15 @@ double readDouble(const std::string& prompt, double minValue, double maxValue);
 bool readYesNo(const std::string& prompt, bool defaultYes = false);
 std::string readGender(const std::string& prompt = "请选择性别");
 
+// 密码哈希
+//   新版格式：v2$<16位十六进制盐>$<64位十六进制哈希>，哈希为 20000 轮迭代 SHA-256
+//   旧版格式：<盐>$<16位十六进制哈希>（FNV-1a 迭代），仅用于验证旧数据，
+//             登录成功后由业务层自动升级为新版格式
 std::string generateSalt();
 std::string hashPassword(const std::string& password, const std::string& salt);
+std::string hashPasswordV2(const std::string& password, const std::string& salt);
 bool verifyPassword(const std::string& password, const std::string& stored);
+bool isLegacyPasswordHash(const std::string& stored);
 std::string makeStoredPassword(const std::string& password);
 
 bool isValidAccount(const std::string& account);

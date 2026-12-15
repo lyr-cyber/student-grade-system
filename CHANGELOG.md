@@ -4,7 +4,21 @@
 
 ## [未发布]
 
-后续迭代计划：密码哈希升级、学号修改、CSV 导出等。
+后续迭代计划：学号修改、CSV 导出等。
+
+## [v1.5.0] - 2026-12-15
+
+### 新增
+
+- 自实现 SHA-256 算法模块 `src/sha256.*`（零第三方依赖，附 FIPS 180-4 标准测试向量）
+- 新版密码哈希：随机盐 + 20,000 轮迭代 SHA-256，存储格式 `v2$salt$hash`，校验采用常量时间比较
+- 兼容旧版 FNV-1a 哈希（`salt$hash`）：旧数据仍可正常登录，登录成功后自动透明升级为新格式并写入操作日志
+- 新增 SHA-256、新版哈希与旧版哈希自动升级的单元测试（含基于 `GradeSystem` 的端到端升级测试）
+
+### 变更
+
+- `makeStoredPassword` 生成的密码哈希改为新版格式
+- README 密码安全说明与「已知限制」同步更新
 
 ## [v1.4.0] - 2026-12-15
 
@@ -57,6 +71,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.5.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.5.0
 [v1.4.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.4.0
 [v1.3.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.3.0
 [v1.2.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.2.0
