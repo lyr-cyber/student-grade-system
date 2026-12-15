@@ -2,6 +2,20 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [v1.9.0] - 2026-12-15
+
+### 性能优化
+
+- 账号批量导入改为「整批校验 + 一次性落盘」：新增 `GradeSystem::addStudentsBatch` / `addTeachersBatch`，批量导入 N 个账号时 `users.txt` 的写入次数从 N 次降为 1 次（磁盘写入量由 O(N²) 降为 O(N)）
+- 抽出 `prepareStudent` / `prepareTeacher` 统一单条新增与批量导入的校验逻辑，消除重复代码，错误提示与原行为保持一致
+- 批量导入界面改用新接口：失败行仍按文件行号排序逐条报告，逐条操作日志与汇总日志保留
+- 新增批量导入单元测试：合法/非法混合、批内重复、权限控制、重启后持久化并登录、50 条大批量导入
+
+### 变更
+
+- `models.h` 新增 `StudentRegistration` / `TeacherRegistration` 输入结构
+- README 批量导入说明补充落盘行为
+
 ## [v1.8.0] - 2026-12-15
 
 ### 文档
@@ -103,6 +117,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.9.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.9.0
 [v1.8.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.8.0
 [v1.7.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.7.0
 [v1.6.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.6.0
