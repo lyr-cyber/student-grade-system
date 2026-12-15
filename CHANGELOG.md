@@ -4,7 +4,21 @@
 
 ## [未发布]
 
-后续迭代计划：学号修改、CSV 导出等。
+后续迭代计划：CSV 导出、文档完善等。
+
+## [v1.6.0] - 2026-12-15
+
+### 新增
+
+- 支持修改学生学号（登录账号）：`GradeSystem::changeStudentNo` 级联迁移该学生的成绩、登录记录与操作日志，原学号立即失效
+- 管理员「账号管理」菜单新增「修改学生学号（级联更新成绩/登录记录/日志）」入口
+- 学号变更做格式、唯一性与权限校验，校验失败不改动任何数据；操作日志记录变更明细
+- 新增学号修改单元测试：迁移正确性、重启后持久化、输入校验、权限控制
+
+### 变更
+
+- `User` 增加 `setAccount`（仅供业务层级联修改学号使用），`OperationLog` 增加 `renameAccount`
+- README 权限说明与「已知限制」同步更新（移除「学号不可修改」）
 
 ## [v1.5.0] - 2026-12-15
 
@@ -71,6 +85,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.6.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.6.0
 [v1.5.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.5.0
 [v1.4.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.4.0
 [v1.3.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.3.0
