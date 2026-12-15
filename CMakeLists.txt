@@ -40,10 +40,13 @@ add_executable(sgs_tests
     tests/test_statistics.cpp
     tests/test_storage.cpp
     tests/test_parse.cpp
+    tests/test_import.cpp
     src/utils.cpp
     src/statistics.cpp
     src/storage.cpp
     src/parse.cpp
+    src/logger.cpp
+    src/GradeSystem.cpp
 )
 
 target_include_directories(sgs_tests PRIVATE src tests)

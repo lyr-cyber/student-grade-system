@@ -372,6 +372,7 @@ void GradeSystem::createSampleImportFile() {
     content << "# 批量成绩导入示例（矩阵格式，分隔符可使用 | , 或制表符）\n";
     content << "# 第 1 列为学号，第 2 列为姓名，其后每列为一个科目；空单元格表示不录入该科成绩。\n";
     content << "# 也支持明细格式，每行一条：学号|科目|成绩\n";
+    content << "# 字段可用英文双引号包裹，引号内可包含分隔符，连续两个引号 \"\" 表示一个引号。\n";
     content << "# 注意：导入会覆盖同一学生同一科目的已有成绩，请在导入前确认。\n";
     content << "学号|姓名";
     for (const auto& subject : subjects_) {
