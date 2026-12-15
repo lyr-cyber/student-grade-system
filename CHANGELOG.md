@@ -2,6 +2,20 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [v1.10.0] - 2026-12-15
+
+### 新增
+
+- 班级统计新增统计指标：各科**中位数**、**标准差**（总体标准差，衡量成绩离散程度）、**优秀人数与优秀率**（≥90 分占比），以及全班整体优秀条数与优秀率
+- 控制台「班级学业统计」、TXT 统计报表、HTML 可视化报告（整体优秀率卡片 + 科目统计表新增中位数/标准差/优秀率列）同步展示新指标
+- `common.h` 新增 `kExcellentScore = 90.0` 常量
+- 新增中位数/标准差/优秀率单元测试：偶数样本、单成绩（标准差为 0）、无成绩场景
+
+### 变更
+
+- `SubjectStat` 增加 `median` / `stdDev` / `excellentCount` / `excellentRate`，`ClassStatistics` 增加 `overallExcellent` / `overallExcellentRate`
+- README 功能列表、统计规则与版本演进表同步更新
+
 ## [v1.9.0] - 2026-12-15
 
 ### 性能优化
@@ -117,6 +131,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.10.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.10.0
 [v1.9.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.9.0
 [v1.8.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.8.0
 [v1.7.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.7.0
