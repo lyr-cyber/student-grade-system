@@ -29,3 +29,26 @@ if(MINGW)
     target_link_options(StudentGradeSystem PRIVATE
         -static -static-libgcc -static-libstdc++)
 endif()
+
+# 单元测试（零第三方依赖，ctest 直接运行）
+enable_testing()
+
+add_executable(sgs_tests
+    tests/test_main.cpp
+    tests/test_utils.cpp
+    tests/test_statistics.cpp
+    tests/test_storage.cpp
+    src/utils.cpp
+    src/statistics.cpp
+    src/storage.cpp
+)
+
+target_include_directories(sgs_tests PRIVATE src tests)
+
+if(MSVC)
+    target_compile_options(sgs_tests PRIVATE /utf-8 /W4)
+else()
+    target_compile_options(sgs_tests PRIVATE -Wall -Wextra)
+endif()
+
+add_test(NAME sgs_tests COMMAND sgs_tests)
