@@ -61,6 +61,7 @@ private:
     void teacherLogs(const std::string& account);
 
     void adminAccounts();
+    void changeStudentNoFlow();
     void adminStudents();
     void adminGrades();
     void adminSubjects();

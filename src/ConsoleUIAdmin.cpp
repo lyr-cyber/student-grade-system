@@ -72,8 +72,9 @@ void ConsoleUI::adminAccounts() {
                   << "  8. 批量导入学生账号\n"
                   << "  9. 批量导入教师账号\n"
                   << " 10. 批量重置全部师生密码\n"
+                  << " 11. 修改学生学号（级联更新成绩/登录记录/日志）\n"
                   << "  0. 返回\n\n";
-        int choice = util::readInt("请选择 [0-10]: ", 0, 10);
+        int choice = util::readInt("请选择 [0-11]: ", 0, 11);
         if (choice == 0) return;
         switch (choice) {
             case 1: runGuarded([&] { printAccountTable(); }); break;
@@ -104,9 +105,57 @@ void ConsoleUI::adminAccounts() {
                         "已批量重置全部学生和教师账号密码，请通知用户尽快修改。");
                 });
                 break;
+            case 11: runGuarded([&] { changeStudentNoFlow(); }); break;
             default: break;
         }
     }
+}
+
+void ConsoleUI::changeStudentNoFlow() {
+    util::clearScreen();
+    util::showTitle("修改学生学号");
+    std::cout << "说明：学号即学生的登录账号。修改后，该学生的成绩、登录记录\n"
+              << "      和操作日志会一并迁移到新学号，原学号不再可用。\n\n";
+    std::vector<Student> students = system_.allStudents();
+    if (students.empty()) {
+        util::showWarning("当前没有学生账号。");
+        return;
+    }
+    std::string keyword =
+        util::readLine("输入学号或姓名关键字筛选（直接回车列出全部）: ", true);
+    std::vector<Student> matched = filterStudents(students, keyword);
+    if (matched.empty()) {
+        util::showWarning("未找到匹配的学生。");
+        return;
+    }
+    printStudentTable(matched);
+    auto studentNo = chooseStudentNo(matched);
+    if (!studentNo) {
+        util::showInfo("已取消。");
+        return;
+    }
+    const Student* student = system_.findStudent(*studentNo);
+    if (student == nullptr) return;
+
+    std::cout << "\n当前学生：" << student->studentNo() << "（"
+              << student->name() << "，" << student->className() << "）\n";
+    std::string newNo = util::readLine(
+        "请输入新学号（3-20 位字母、数字或下划线，直接回车取消）: ", true);
+    if (util::trim(newNo).empty()) {
+        util::showInfo("已取消。");
+        return;
+    }
+    if (!util::readYesNo("确认将 " + student->studentNo() + "（" +
+                             student->name() + "）的学号改为 " +
+                             util::trim(newNo) + "？",
+                         false)) {
+        util::showInfo("已取消。");
+        return;
+    }
+    system_.changeStudentNo(*studentNo, newNo);
+    util::showSuccess("学号已修改：" + *studentNo + " → " + util::trim(newNo));
+    util::showInfo("该学生请使用新学号登录，原学号已失效。");
+    util::pause();
 }
 
 void ConsoleUI::addStudentFlow() {
