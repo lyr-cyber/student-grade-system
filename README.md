@@ -1,5 +1,7 @@
 # 学生成绩管理系统（C++ 课程实践）
 
+[![CI](https://github.com/lyr-cyber/student-grade-system/actions/workflows/ci.yml/badge.svg)](https://github.com/lyr-cyber/student-grade-system/actions/workflows/ci.yml)
+
 面向对象程序设计课程实践项目，使用 **C++17** 实现的控制台版学生成绩管理系统，不依赖数据库和第三方库。系统内置学生、教师（班主任）、超级管理员三类角色，覆盖成绩录入、排名统计、批量导入导出、数据可视化、操作日志、数据备份恢复等完整教务流程。
 
 ---
