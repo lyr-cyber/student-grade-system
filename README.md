@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/lyr-cyber/student-grade-system/actions/workflows/ci.yml/badge.svg)](https://github.com/lyr-cyber/student-grade-system/actions/workflows/ci.yml)
 
-面向对象程序设计课程实践项目，使用 **C++17** 实现的控制台版学生成绩管理系统，不依赖数据库和第三方库。系统内置学生、教师（班主任）、超级管理员三类角色，覆盖成绩录入、排名统计、批量导入导出、数据可视化、操作日志、数据备份恢复等完整教务流程。
+面向对象程序设计课程实践项目，使用 **C++17** 实现的控制台版学生成绩管理系统，不依赖数据库和第三方库。系统内置学生、教师（班主任）、超级管理员三类角色，覆盖成绩录入、排名统计、批量导入导出、数据可视化、操作日志、数据备份恢复等完整教务流程。版本演进记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
@@ -64,8 +64,10 @@ cmake --build build
 ```bash
 # Windows + MinGW（静态链接，避免缺少运行库 DLL）
 g++ -std=c++17 -O2 -Wall -Wextra -Isrc \
-    src/main.cpp src/utils.cpp src/storage.cpp src/logger.cpp \
-    src/statistics.cpp src/GradeSystem.cpp src/Report.cpp src/ConsoleUI.cpp \
+    src/main.cpp src/utils.cpp src/sha256.cpp src/storage.cpp src/logger.cpp \
+    src/parse.cpp src/statistics.cpp src/GradeSystem.cpp src/Report.cpp \
+    src/ConsoleUI.cpp src/ConsoleUIStudent.cpp src/ConsoleUITeacher.cpp \
+    src/ConsoleUIAdmin.cpp \
     -o StudentGradeSystem.exe -static -static-libgcc -static-libstdc++
 
 # Linux / macOS 可去掉 -static -static-libgcc -static-libstdc++
@@ -87,6 +89,22 @@ exports/       TXT 报表导出目录
 reports/       HTML 可视化报告 + 持久化统计 TXT
 import/        批量导入文件目录（自动生成 sample_grades.txt 示例）
 ```
+
+### 自动化测试
+
+项目内置零第三方依赖的单元测试（74 个用例 / 482 条断言），覆盖工具函数、统计算法、文件存储、导入导出解析、密码哈希、学号修改等模块：
+
+```bash
+# 方式一：Makefile
+make test
+
+# 方式二：CMake + ctest
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+每次推送到 GitHub 或提交 Pull Request 时，GitHub Actions 会在 Ubuntu 上自动编译并运行全部测试（见 `.github/workflows/ci.yml`）。
 
 ---
 
@@ -110,23 +128,43 @@ import/        批量导入文件目录（自动生成 sample_grades.txt 示例�
 
 ```
 .
-├── 项目需求说明书.docx
+├── .github/workflows/ci.yml   GitHub Actions 持续集成（编译 + 单元测试）
 ├── README.md
+├── CHANGELOG.md                版本演进记录
 ├── CMakeLists.txt
 ├── Makefile
 ├── build.bat
-├── StudentGradeSystem.exe       编译产物
+├── import/sample_grades.txt    批量成绩导入示例（import/ 其余运行时文件不提交）
+├── tests/                      零依赖单元测试
+│   ├── test_framework.h        极简断言框架（SGS_TEST / SGS_CHECK 等宏）
+│   ├── test_main.cpp           测试入口
+│   ├── test_utils.cpp          字符串、显示宽度、输入校验、密码哈希
+│   ├── test_statistics.cpp     绩点、排名、班级统计、成绩分布
+│   ├── test_storage.cpp        文件读写、BOM/CRLF 处理、目录列表
+│   ├── test_parse.cpp          CSV 行解析与字段编码
+│   ├── test_sha256.cpp         SHA-256 标准测试向量
+│   ├── test_import.cpp         批量导入端到端测试
+│   ├── test_legacy_password.cpp 旧版密码哈希登录自动升级
+│   ├── test_change_student_no.cpp 学号修改与级联迁移
+│   └── test_csv_export.cpp     班级成绩 CSV 导出与再次导入
 └── src/
-    ├── common.h                 公共定义、异常体系、角色枚举
-    ├── utils.h / utils.cpp      字符串、时间、UTF-8 对齐、输入校验、密码哈希
-    ├── storage.h / storage.cpp  目录/文件读写、文件列表、复制
-    ├── models.h                 User/Student/Teacher/Admin/Subject 等模型
-    ├── logger.h / logger.cpp    操作日志系统
-    ├── statistics.h / .cpp      排名、班级统计、GPA、成绩分布
-    ├── GradeSystem.h / .cpp     核心业务、鉴权、权限校验、持久化、备份
-    ├── Report.h / Report.cpp    控制台报表、TXT 导出、HTML/SVG 可视化
-    ├── ConsoleUI.h / .cpp       登录界面与三类角色菜单
-    └── main.cpp                 程序入口、命令行参数
+    ├── common.h                公共定义、异常体系、角色枚举
+    ├── utils.h / utils.cpp     字符串、时间、UTF-8 对齐、输入校验、密码哈希
+    ├── sha256.h / sha256.cpp   自实现 SHA-256 摘要算法
+    ├── storage.h / storage.cpp 目录/文件读写、文件列表、复制
+    ├── models.h                User/Student/Teacher/Admin/Subject 等模型
+    ├── parse.h / parse.cpp     导入/导出 CSV 行解析与编码
+    ├── logger.h / logger.cpp   操作日志系统
+    ├── statistics.h / .cpp     排名、班级统计、GPA、成绩分布
+    ├── GradeSystem.h / .cpp    核心业务、鉴权、权限校验、持久化、备份
+    ├── Report.h / Report.cpp   控制台报表、TXT/CSV 导出、HTML/SVG 可视化
+    ├── ConsoleUI.h             界面类声明
+    ├── ConsoleUIHelpers.h      界面层共用辅助函数（inline）
+    ├── ConsoleUI.cpp           主菜单、登录、公共查询与表格输出
+    ├── ConsoleUIStudent.cpp    学生菜单
+    ├── ConsoleUITeacher.cpp    教师菜单
+    ├── ConsoleUIAdmin.cpp      管理员菜单
+    └── main.cpp                程序入口、命令行参数
 ```
 
 运行后生成（不随源码提交）：
@@ -347,7 +385,7 @@ GPA 按科目学分加权：`Σ(绩点 × 学分) / Σ(学分)`，仅统计已�
 
 ## 九、测试建议
 
-可按下述顺序体验完整流程：
+自动化回归测试见上文「自动化测试」（`make test` / `ctest`）。手工验收可按以下顺序体验完整流程：
 
 1. 以 `admin/admin123` 登录，新增学生/教师账号，批量导入账号，重置密码。
 2. 以 `T001/teacher123` 登录，查询本班学生、修改联系方式、录入成绩、批量导入成绩。
@@ -359,7 +397,25 @@ GPA 按科目学分加权：`Σ(绩点 × 学分) / Σ(学分)`，仅统计已�
 
 ---
 
-## 十、已知限制
+## 十、版本演进
+
+项目按语义化版本迭代，每次发布均有独立的 git 标签、Release 说明与提交记录（详见 [CHANGELOG.md](CHANGELOG.md)）：
+
+| 版本 | 主题 | 主要内容 |
+| --- | --- | --- |
+| v1.0.0 | 初始版本 | 三角色登录、成绩增删改查、排名/GPA/班级统计、批量导入、TXT/HTML 报告、操作日志、备份恢复 |
+| v1.1.0 | 自动化测试 | 零依赖测试框架 + 单元测试覆盖 utils / statistics / storage，`make test` 与 `ctest` |
+| v1.2.0 | 持续集成 | GitHub Actions 自动编译并运行测试，README 增加 CI 徽章 |
+| v1.3.0 | 导入解析增强 | 抽出 `parse` 模块，导入字段支持英文双引号包裹与 `""` 转义 |
+| v1.4.0 | 界面模块化 | 2100 余行的 `ConsoleUI.cpp` 按角色拆分为 4 个文件 + 共用辅助头文件 |
+| v1.5.0 | 密码安全 | 自实现 SHA-256，密码哈希升级为 20000 轮迭代 `v2$salt$hash`，旧哈希登录时自动升级 |
+| v1.6.0 | 学号变更 | 支持修改学生学号，级联迁移成绩、登录记录与操作日志 |
+| v1.7.0 | CSV 导出 | 班级成绩导出 CSV（矩阵格式，可直接再次导入），新增 `parse::joinRow` 字段编码 |
+| v1.8.0 | 文档总结 | README 目录结构、自动化测试、版本演进说明完善，CHANGELOG 汇总全部版本 |
+
+---
+
+## 十一、已知限制
 
 - 本项目为控制台程序，未使用 Qt 图形界面（需求允许二选一）。
 - 单机单会话运行，不支持多用户并发；无网络功能。
