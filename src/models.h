@@ -22,6 +22,8 @@ public:
     bool active() const { return active_; }
 
     void setName(const std::string& name) { name_ = name; }
+    // 仅由业务层在级联修改学号（登录账号）时调用，调用前需完成唯一性校验
+    void setAccount(const std::string& account) { account_ = account; }
     void setPasswordHash(const std::string& hash) { passwordHash_ = hash; }
     void setActive(bool active) { active_ = active; }
 

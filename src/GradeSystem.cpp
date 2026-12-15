@@ -1442,6 +1442,64 @@ void GradeSystem::adminUpdateStudent(const std::string& studentNo,
                   classValue);
 }
 
+void GradeSystem::changeStudentNo(const std::string& oldStudentNoIn,
+                                  const std::string& newStudentNoIn) {
+    requireAdmin();
+    const std::string oldNo = util::trim(oldStudentNoIn);
+    const std::string newNo = util::trim(newStudentNoIn);
+    Student* student = findStudentMutable(oldNo);
+    if (student == nullptr) {
+        throw ValidationException("学生不存在：" + oldNo);
+    }
+    if (newNo == oldNo) {
+        throw ValidationException("新学号与原学号相同");
+    }
+    if (!util::isValidAccount(newNo)) {
+        throw ValidationException("学号需为 3-20 位字母、数字或下划线");
+    }
+    if (findAnyUser(newNo) != nullptr) {
+        throw ValidationException("账号已存在：" + newNo);
+    }
+
+    const std::string name = student->name();
+
+    // 1) 成绩：把旧学号名下的全部记录迁移到新学号
+    std::vector<std::pair<GradeKey, double>> movedGrades;
+    for (auto it = grades_.begin(); it != grades_.end();) {
+        if (it->first.first == oldNo) {
+            movedGrades.push_back(*it);
+            it = grades_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    for (const auto& item : movedGrades) {
+        grades_[{newNo, item.first.second}] = item.second;
+    }
+
+    // 2) 登录记录：账号列同步改为新学号
+    int movedLogins = 0;
+    for (auto& record : loginRecords_) {
+        if (record.account == oldNo) {
+            record.account = newNo;
+            ++movedLogins;
+        }
+    }
+
+    // 3) 账号本身与持久化文件
+    student->setAccount(newNo);
+    saveUsers();
+    saveGrades();
+    saveLoginRecords();
+
+    // 4) 操作日志：历史条目改挂到新学号，并记录本次修改
+    operationLog_.renameAccount(oldNo, newNo);
+    logAction("修改学号", "学生 " + oldNo + "（" + name + "）学号改为 " +
+                              newNo + "，同步迁移成绩 " +
+                              std::to_string(movedGrades.size()) + " 条、登录记录 " +
+                              std::to_string(movedLogins) + " 条");
+}
+
 void GradeSystem::adminUpdateTeacher(const std::string& teacherNo,
                                      const std::string& name,
                                      const std::string& managedClass,

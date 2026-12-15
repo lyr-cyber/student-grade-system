@@ -94,6 +94,18 @@ std::vector<LogEntry> OperationLog::search(const std::string& keyword,
     return result;
 }
 
+void OperationLog::renameAccount(const std::string& from,
+                                 const std::string& to) {
+    bool changed = false;
+    for (auto& entry : entries_) {
+        if (entry.account == from) {
+            entry.account = to;
+            changed = true;
+        }
+    }
+    if (changed) save();
+}
+
 void OperationLog::clear() {
     entries_.clear();
     storage::writeLines(path_, {});

@@ -26,6 +26,8 @@ public:
     std::vector<LogEntry> search(const std::string& keyword,
                                  const std::string& account,
                                  const std::string& date) const;
+    // 把某个账号名下的历史日志改挂到新账号（学号变更时级联使用）
+    void renameAccount(const std::string& from, const std::string& to);
     void clear();
     void save() const;
 

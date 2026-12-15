@@ -87,6 +87,9 @@ public:
                             const std::string& gradeName,
                             const std::string& className,
                             const std::string& phone);
+    // 修改学生学号（登录账号），并级联更新成绩、登录记录与操作日志
+    void changeStudentNo(const std::string& oldStudentNo,
+                         const std::string& newStudentNo);
     void adminUpdateTeacher(const std::string& teacherNo,
                             const std::string& name,
                             const std::string& managedClass,
