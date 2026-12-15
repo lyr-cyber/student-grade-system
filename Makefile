@@ -4,11 +4,13 @@ LDFLAGS  ?= -static -static-libgcc -static-libstdc++
 TARGET    = StudentGradeSystem.exe
 SOURCES   = src/main.cpp src/utils.cpp src/storage.cpp src/logger.cpp \
             src/statistics.cpp src/GradeSystem.cpp src/Report.cpp \
-            src/ConsoleUI.cpp
+            src/ConsoleUI.cpp src/parse.cpp
 # 单元测试：不依赖 GradeSystem / Report / ConsoleUI，编译更快
 TESTS        = tests/test_main.cpp tests/test_utils.cpp \
-               tests/test_statistics.cpp tests/test_storage.cpp
-TEST_SOURCES = $(TESTS) src/utils.cpp src/statistics.cpp src/storage.cpp
+               tests/test_statistics.cpp tests/test_storage.cpp \
+               tests/test_parse.cpp
+TEST_SOURCES = $(TESTS) src/utils.cpp src/statistics.cpp src/storage.cpp \
+               src/parse.cpp
 TEST_TARGET  = sgs_tests.exe
 
 all: $(TARGET)

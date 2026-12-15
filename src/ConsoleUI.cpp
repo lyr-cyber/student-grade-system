@@ -1,6 +1,7 @@
 #include "ConsoleUI.h"
 
 #include "Report.h"
+#include "parse.h"
 #include "storage.h"
 #include "utils.h"
 
@@ -23,16 +24,6 @@ std::string normalizeGender(const std::string& value) {
     if (value == "2" || value == "女") return "女";
     if (value == "3" || value == "其他") return "其他";
     return value;
-}
-
-std::vector<std::string> splitImportRow(const std::string& line) {
-    char delim = ',';
-    if (line.find('\t') != std::string::npos) {
-        delim = '\t';
-    } else if (line.find('|') != std::string::npos) {
-        delim = '|';
-    }
-    return util::split(line, delim);
 }
 
 std::string rankOrDash(int rank) {
@@ -1303,7 +1294,7 @@ void ConsoleUI::batchImportStudents() {
     for (size_t i = 0; i < lines.size(); ++i) {
         std::string line = util::trim(lines[i]);
         if (line.empty() || line[0] == '#') continue;
-        std::vector<std::string> fields = splitImportRow(line);
+        std::vector<std::string> fields = parse::splitRow(line);
         if (fields.empty()) continue;
         std::string firstCell = util::toLower(util::trim(fields[0]));
         if (firstLine) {
@@ -1388,7 +1379,7 @@ void ConsoleUI::batchImportTeachers() {
     for (size_t i = 0; i < lines.size(); ++i) {
         std::string line = util::trim(lines[i]);
         if (line.empty() || line[0] == '#') continue;
-        std::vector<std::string> fields = splitImportRow(line);
+        std::vector<std::string> fields = parse::splitRow(line);
         if (fields.empty()) continue;
         std::string firstCell = util::toLower(util::trim(fields[0]));
         if (firstLine) {
