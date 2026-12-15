@@ -280,3 +280,59 @@ SGS_TEST(student_summary_unknown_student_throws) {
     SGS_CHECK_THROWS(computeStudentSummary(ds, "S9999999"),
                      ValidationException);
 }
+
+SGS_TEST(class_statistics_median_stddev_and_excellent_rate) {
+    ClassDataset ds = makeDataset();
+    ClassStatistics stats = computeClassStatistics(ds);
+    // 数学 90,80,80,90,70：中位数 80，总体标准差 sqrt(56)≈7.4833，优秀 2 人
+    const SubjectStat& math = stats.subjects[0];
+    SGS_CHECK_NEAR(math.median, 80.0, 1e-9);
+    SGS_CHECK_NEAR(math.stdDev, std::sqrt(56.0), 1e-9);
+    SGS_CHECK_EQ(math.excellentCount, 2);
+    SGS_CHECK_NEAR(math.excellentRate, 40.0, 1e-9);
+    // 物理 80,80,80,90（4 个成绩，偶数样本）：中位数 (80+80)/2 = 80，
+    // 标准差 sqrt(18.75)≈4.3301，优秀 1 人
+    const SubjectStat& physics = stats.subjects[2];
+    SGS_CHECK_NEAR(physics.median, 80.0, 1e-9);
+    SGS_CHECK_NEAR(physics.stdDev, std::sqrt(18.75), 1e-9);
+    SGS_CHECK_EQ(physics.excellentCount, 1);
+    SGS_CHECK_NEAR(physics.excellentRate, 25.0, 1e-9);
+    // 全班 14 条成绩中 ≥90 分共 4 条
+    SGS_CHECK_EQ(stats.overallExcellent, 4);
+    SGS_CHECK_NEAR(stats.overallExcellentRate, 4 * 100.0 / 14.0, 1e-9);
+}
+
+SGS_TEST(class_statistics_single_score_has_zero_stddev) {
+    ClassDataset ds;
+    ds.className = "单人班";
+    ds.subjects = {Subject("数学", 2.0)};
+    ds.students = {
+        Student("S1", "h", "独苗", "男", "2023", "单人班", "")};
+    ds.grades = {{{"S1", "数学"}, 77.0}};
+    ClassStatistics stats = computeClassStatistics(ds);
+    SGS_CHECK_EQ(stats.subjects.size(), size_t(1));
+    const SubjectStat& item = stats.subjects[0];
+    SGS_CHECK_NEAR(item.median, 77.0, 1e-9);
+    SGS_CHECK_NEAR(item.stdDev, 0.0, 1e-9);
+    SGS_CHECK_EQ(item.excellentCount, 0);
+    SGS_CHECK_NEAR(item.excellentRate, 0.0, 1e-9);
+    SGS_CHECK_EQ(stats.overallExcellent, 0);
+    SGS_CHECK_NEAR(stats.overallExcellentRate, 0.0, 1e-9);
+}
+
+SGS_TEST(class_statistics_missing_scores_have_zero_new_metrics) {
+    ClassDataset ds;
+    ds.className = "空成绩班";
+    ds.subjects = {Subject("数学", 2.0)};
+    ds.students = {
+        Student("S1", "h", "甲", "男", "2023", "空成绩班", "")};
+    ClassStatistics stats = computeClassStatistics(ds);
+    const SubjectStat& item = stats.subjects[0];
+    SGS_CHECK_EQ(item.graded, 0);
+    SGS_CHECK_NEAR(item.median, 0.0, 1e-9);
+    SGS_CHECK_NEAR(item.stdDev, 0.0, 1e-9);
+    SGS_CHECK_EQ(item.excellentCount, 0);
+    SGS_CHECK_NEAR(item.excellentRate, 0.0, 1e-9);
+    SGS_CHECK_EQ(stats.overallExcellent, 0);
+    SGS_CHECK_NEAR(stats.overallExcellentRate, 0.0, 1e-9);
+}
