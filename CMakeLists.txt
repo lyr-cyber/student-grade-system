@@ -14,6 +14,7 @@ add_executable(StudentGradeSystem
     src/GradeSystem.cpp
     src/Report.cpp
     src/ConsoleUI.cpp
+    src/parse.cpp
 )
 
 target_include_directories(StudentGradeSystem PRIVATE src)
@@ -38,9 +39,14 @@ add_executable(sgs_tests
     tests/test_utils.cpp
     tests/test_statistics.cpp
     tests/test_storage.cpp
+    tests/test_parse.cpp
+    tests/test_import.cpp
     src/utils.cpp
     src/statistics.cpp
     src/storage.cpp
+    src/parse.cpp
+    src/logger.cpp
+    src/GradeSystem.cpp
 )
 
 target_include_directories(sgs_tests PRIVATE src tests)

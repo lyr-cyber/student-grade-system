@@ -1,5 +1,6 @@
 #include "GradeSystem.h"
 
+#include "parse.h"
 #include "storage.h"
 #include "utils.h"
 
@@ -371,6 +372,7 @@ void GradeSystem::createSampleImportFile() {
     content << "# 批量成绩导入示例（矩阵格式，分隔符可使用 | , 或制表符）\n";
     content << "# 第 1 列为学号，第 2 列为姓名，其后每列为一个科目；空单元格表示不录入该科成绩。\n";
     content << "# 也支持明细格式，每行一条：学号|科目|成绩\n";
+    content << "# 字段可用英文双引号包裹，引号内可包含分隔符，连续两个引号 \"\" 表示一个引号。\n";
     content << "# 注意：导入会覆盖同一学生同一科目的已有成绩，请在导入前确认。\n";
     content << "学号|姓名";
     for (const auto& subject : subjects_) {
@@ -1008,17 +1010,7 @@ ImportResult GradeSystem::importGrades(const std::string& filePath,
         throw AppException("导入文件中没有有效数据行");
     }
 
-    auto splitRow = [](const std::string& line) {
-        char delim = ',';
-        if (line.find('\t') != std::string::npos) {
-            delim = '\t';
-        } else if (line.find('|') != std::string::npos) {
-            delim = '|';
-        }
-        return util::split(line, delim);
-    };
-
-    std::vector<std::string> header = splitRow(rows[0].second);
+    std::vector<std::string> header = parse::splitRow(rows[0].second);
     std::string firstCell = header.empty()
                                 ? std::string()
                                 : util::toLower(util::trim(header[0]));
@@ -1085,7 +1077,7 @@ ImportResult GradeSystem::importGrades(const std::string& filePath,
 
     for (size_t r = dataStart; r < rows.size(); ++r) {
         int lineNo = rows[r].first;
-        std::vector<std::string> fields = splitRow(rows[r].second);
+        std::vector<std::string> fields = parse::splitRow(rows[r].second);
         ++result.totalRows;
         bool rowError = false;
         std::vector<Pending> rowPending;

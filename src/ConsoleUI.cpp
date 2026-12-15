@@ -1,6 +1,7 @@
 #include "ConsoleUI.h"
 
 #include "Report.h"
+#include "parse.h"
 #include "storage.h"
 #include "utils.h"
 
@@ -23,16 +24,6 @@ std::string normalizeGender(const std::string& value) {
     if (value == "2" || value == "女") return "女";
     if (value == "3" || value == "其他") return "其他";
     return value;
-}
-
-std::vector<std::string> splitImportRow(const std::string& line) {
-    char delim = ',';
-    if (line.find('\t') != std::string::npos) {
-        delim = '\t';
-    } else if (line.find('|') != std::string::npos) {
-        delim = '|';
-    }
-    return util::split(line, delim);
 }
 
 std::string rankOrDash(int rank) {
@@ -882,6 +873,7 @@ void ConsoleUI::teacherImportGrades(const std::string& account) {
     std::cout << "支持两种文件格式：\n"
               << "  1) 明细格式：每行“学号|科目|成绩”（也支持逗号/制表符分隔）\n"
               << "  2) 矩阵格式：表头“学号|姓名|科目1|科目2...”，其后每行一名学生\n"
+              << "  字段可用英文双引号包裹，引号内可包含分隔符（\"\" 表示一个引号）。\n"
               << "说明：空单元格表示不录入；成绩必须在 0-100；\n"
               << "      系统会先整体校验，存在错误时默认不写入任何数据。\n"
               << "      教师只能导入本班学生的成绩。\n\n";
@@ -1303,7 +1295,7 @@ void ConsoleUI::batchImportStudents() {
     for (size_t i = 0; i < lines.size(); ++i) {
         std::string line = util::trim(lines[i]);
         if (line.empty() || line[0] == '#') continue;
-        std::vector<std::string> fields = splitImportRow(line);
+        std::vector<std::string> fields = parse::splitRow(line);
         if (fields.empty()) continue;
         std::string firstCell = util::toLower(util::trim(fields[0]));
         if (firstLine) {
@@ -1388,7 +1380,7 @@ void ConsoleUI::batchImportTeachers() {
     for (size_t i = 0; i < lines.size(); ++i) {
         std::string line = util::trim(lines[i]);
         if (line.empty() || line[0] == '#') continue;
-        std::vector<std::string> fields = splitImportRow(line);
+        std::vector<std::string> fields = parse::splitRow(line);
         if (fields.empty()) continue;
         std::string firstCell = util::toLower(util::trim(fields[0]));
         if (firstLine) {
