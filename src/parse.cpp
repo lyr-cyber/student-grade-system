@@ -101,5 +101,49 @@ std::vector<std::string> splitRow(const std::string& line) {
     return splitRow(line, detectDelimiter(line));
 }
 
+namespace {
+
+// 需要加引号的字段：含任意候选分隔符（保证自动分隔符检测不受干扰）、
+// 引号、换行，或首尾有空白（否则还原时会被 trim 掉）
+bool needsQuoting(const std::string& field) {
+    if (field.empty()) return false;
+    const char first = field.front();
+    const char last = field.back();
+    if (first == ' ' || first == '\t' || last == ' ' || last == '\t') {
+        return true;
+    }
+    for (char c : field) {
+        if (c == ',' || c == '|' || c == '\t' || c == '"' || c == '\n' ||
+            c == '\r') {
+            return true;
+        }
+    }
+    return false;
+}
+
+}  // namespace
+
+std::string joinRow(const std::vector<std::string>& fields, char delimiter) {
+    std::string line;
+    for (size_t i = 0; i < fields.size(); ++i) {
+        if (i != 0) line.push_back(delimiter);
+        const std::string& field = fields[i];
+        if (!needsQuoting(field) && field.find(delimiter) == std::string::npos) {
+            line += field;
+            continue;
+        }
+        line.push_back('"');
+        for (char c : field) {
+            if (c == '"') {
+                line += "\"\"";
+            } else {
+                line.push_back(c);
+            }
+        }
+        line.push_back('"');
+    }
+    return line;
+}
+
 }
 }
