@@ -16,6 +16,7 @@ using GradeMap = std::map<GradeKey, double>;
 constexpr double kMinScore = 0.0;
 constexpr double kMaxScore = 100.0;
 constexpr double kPassScore = 60.0;
+constexpr double kExcellentScore = 90.0;  // 优秀分数线
 
 enum class Role { Student, Teacher, Admin, Unknown };
 

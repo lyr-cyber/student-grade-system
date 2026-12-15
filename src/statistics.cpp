@@ -121,6 +121,8 @@ ClassStatistics computeClassStatistics(const ClassDataset& dataset) {
         item.subject = subject.name;
         item.credit = subject.credit;
         double sum = 0.0;
+        std::vector<double> scores;
+        scores.reserve(dataset.students.size());
         for (const auto& student : dataset.students) {
             auto score = gradeOf(dataset, student.studentNo(), subject.name);
             if (!score) {
@@ -129,6 +131,7 @@ ClassStatistics computeClassStatistics(const ClassDataset& dataset) {
             }
             ++item.graded;
             sum += *score;
+            scores.push_back(*score);
             if (item.graded == 1) {
                 item.highest = item.lowest = *score;
             } else {
@@ -140,10 +143,28 @@ ClassStatistics computeClassStatistics(const ClassDataset& dataset) {
             } else {
                 ++item.failCount;
             }
+            if (*score >= kExcellentScore) {
+                ++item.excellentCount;
+            }
         }
         item.average = item.graded > 0 ? sum / item.graded : 0.0;
         item.passRate =
             item.graded > 0 ? item.passCount * 100.0 / item.graded : 0.0;
+        item.excellentRate =
+            item.graded > 0 ? item.excellentCount * 100.0 / item.graded : 0.0;
+        if (!scores.empty()) {
+            std::sort(scores.begin(), scores.end());
+            const size_t n = scores.size();
+            item.median = (n % 2 == 1)
+                              ? scores[n / 2]
+                              : (scores[n / 2 - 1] + scores[n / 2]) / 2.0;
+            double variance = 0.0;
+            for (double score : scores) {
+                const double diff = score - item.average;
+                variance += diff * diff;
+            }
+            item.stdDev = std::sqrt(variance / static_cast<double>(n));
+        }
         stats.subjects.push_back(item);
     }
 
@@ -174,6 +195,9 @@ ClassStatistics computeClassStatistics(const ClassDataset& dataset) {
             } else {
                 ++stats.overallFail;
             }
+            if (*score >= kExcellentScore) {
+                ++stats.overallExcellent;
+            }
         }
         if (graded > 0) {
             ++gradedStudents;
@@ -187,6 +211,10 @@ ClassStatistics computeClassStatistics(const ClassDataset& dataset) {
     stats.overallPassRate =
         stats.overallGraded > 0
             ? stats.overallPass * 100.0 / stats.overallGraded
+            : 0.0;
+    stats.overallExcellentRate =
+        stats.overallGraded > 0
+            ? stats.overallExcellent * 100.0 / stats.overallGraded
             : 0.0;
     stats.averageOfStudentTotals =
         gradedStudents > 0 ? totalSum / gradedStudents : 0.0;

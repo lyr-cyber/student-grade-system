@@ -31,6 +31,10 @@ struct SubjectStat {
     int passCount = 0;
     int failCount = 0;
     double passRate = 0.0;
+    double median = 0.0;         // 中位数
+    double stdDev = 0.0;         // 总体标准差（衡量离散程度）
+    int excellentCount = 0;      // 90 分及以上人数
+    double excellentRate = 0.0;  // 优秀率（%）
 };
 
 struct ClassStatistics {
@@ -45,6 +49,8 @@ struct ClassStatistics {
     int overallPass = 0;
     int overallFail = 0;
     double overallPassRate = 0.0;
+    int overallExcellent = 0;       // 全班 90 分及以上成绩条数
+    double overallExcellentRate = 0.0;
     double averageOfStudentTotals = 0.0;
     std::vector<ScoreDistribution> distribution;
 };
