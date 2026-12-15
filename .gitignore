@@ -1,0 +1,23 @@
+# 构建产物
+StudentGradeSystem.exe
+*.exe
+*.o
+*.obj
+build/
+cmake-build-*/
+
+# 运行时生成的数据与报表
+data/
+exports/
+reports/
+import/*
+# 示例导入文件随仓库发布，便于新用户直接试用导入功能
+!import/sample_grades.txt
+
+# 本地测试与临时文件
+_test*/
+_input_*.txt
+_test_*.log
+_test*.log
+_edge.log
+_report.png

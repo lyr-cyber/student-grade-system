@@ -1,0 +1,5 @@
+# 文本文件统一换行符，避免 Windows/Linux 协作时出现 CRLF 噪音
+* text=auto
+*.bat text eol=crlf
+Makefile text eol=lf
+*.sh text eol=lf
