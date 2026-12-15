@@ -2,9 +2,14 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
-## [未发布]
+## [v1.8.0] - 2026-12-15
 
-后续迭代计划：文档完善与版本总结。
+### 文档
+
+- README 目录结构更新为模块化后的实际文件布局（`parse`、`sha256`、ConsoleUI 拆分、`tests/`、CI 工作流）
+- 新增「自动化测试」使用说明（`make test` / `ctest`、74 个用例 / 482 条断言）与「版本演进」总览表
+- 手动编译命令补齐全部源文件；导出文件说明补充 CSV；测试建议同步更新
+- CHANGELOG 汇总 v1.0.0 – v1.8.0 全部版本记录
 
 ## [v1.7.0] - 2026-12-15
 
@@ -98,6 +103,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.8.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.8.0
 [v1.7.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.7.0
 [v1.6.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.6.0
 [v1.5.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.5.0
