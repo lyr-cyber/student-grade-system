@@ -4,7 +4,16 @@
 
 ## [未发布]
 
-后续迭代计划：自动化测试、持续集成、导入解析增强、界面模块拆分、密码哈希升级、学号修改、CSV 导出等。
+后续迭代计划：持续集成、导入解析增强、界面模块拆分、密码哈希升级、学号修改、CSV 导出等。
+
+## [v1.1.0] - 2026-12-15
+
+### 新增
+
+- 零依赖极简单元测试框架（`tests/test_framework.h`），用例自动注册、断言失败定位到文件与行号
+- 42 个单元测试用例（293 条断言），覆盖 `utils`（字符串/宽度/校验/密码哈希）、`statistics`（绩点/排名/统计/分布）、`storage`（文件读写/列表/复制删除）
+- `make test` 一键编译并运行全部测试
+- CMake 集成 `ctest`：`cmake -S . -B build && cmake --build build && ctest --test-dir build`
 
 ## [v1.0.0] - 2026-12-15
 
@@ -20,4 +29,5 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.1.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.1.0
 [v1.0.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.0.0
