@@ -11,7 +11,8 @@ SOURCES   = src/main.cpp src/utils.cpp src/storage.cpp src/logger.cpp \
 TESTS        = tests/test_main.cpp tests/test_utils.cpp \
                tests/test_statistics.cpp tests/test_storage.cpp \
                tests/test_parse.cpp tests/test_import.cpp \
-               tests/test_sha256.cpp tests/test_legacy_password.cpp
+               tests/test_sha256.cpp tests/test_legacy_password.cpp \
+               tests/test_change_student_no.cpp
 TEST_SOURCES = $(TESTS) src/utils.cpp src/statistics.cpp src/storage.cpp \
                src/parse.cpp src/logger.cpp src/GradeSystem.cpp \
                src/sha256.cpp
