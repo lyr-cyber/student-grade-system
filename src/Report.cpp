@@ -1,5 +1,6 @@
 #include "Report.h"
 
+#include "parse.h"
 #include "storage.h"
 #include "utils.h"
 
@@ -767,6 +768,35 @@ std::string exportClassGrades(const GradeSystem& system,
         system.exportDir(),
         "class_grades_" + system.sanitizeForFile(className), ".txt");
     storage::writeTextFile(path, text, true);
+    return path;
+}
+
+std::string exportClassGradesCsv(const GradeSystem& system,
+                                 const std::string& className) {
+    ClassDataset dataset = system.datasetOfClass(className);
+    std::vector<std::string> header = {"学号", "姓名"};
+    for (const auto& subject : dataset.subjects) {
+        header.push_back(subject.name);
+    }
+    std::ostringstream out;
+    out << parse::joinRow(header, ',') << "\n";
+    for (const auto& student : dataset.students) {
+        std::vector<std::string> row = {student.studentNo(), student.name()};
+        for (const auto& subject : dataset.subjects) {
+            auto it = dataset.grades.find({student.studentNo(), subject.name});
+            if (it == dataset.grades.end()) {
+                row.push_back("");  // 空单元格：导入时表示不录入该科成绩
+            } else {
+                row.push_back(util::formatDouble(it->second, 1));
+            }
+        }
+        out << parse::joinRow(row, ',') << "\n";
+    }
+    std::string path = makePath(
+        system.exportDir(),
+        "class_grades_" + system.sanitizeForFile(className), ".csv");
+    // 带 UTF-8 BOM：Excel 直接打开中文不乱码；readLines 读取时会自动去除
+    storage::writeTextFile(path, out.str(), true);
     return path;
 }
 
