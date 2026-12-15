@@ -4,7 +4,20 @@
 
 ## [未发布]
 
-后续迭代计划：导入解析增强、界面模块拆分、密码哈希升级、学号修改、CSV 导出等。
+后续迭代计划：界面模块拆分、密码哈希升级、学号修改、CSV 导出等。
+
+## [v1.3.0] - 2026-12-15
+
+### 新增
+
+- 独立导入行解析模块 `src/parse.*`，统一成绩导入与学生/教师账号批量导入的解析逻辑，消除两处重复代码
+- 导入字段支持英文双引号包裹：引号内可包含分隔符，`""` 表示字面引号；自动分隔符检测会忽略引号内的分隔符
+- 新增解析单元测试与基于 `GradeSystem` 的导入端到端测试
+
+### 变更
+
+- README、界面提示与示例导入文件同步说明引号字段用法
+- 「已知限制」更新：引号/转义字段已支持，仅剩不支持字段内换行
 
 ## [v1.2.0] - 2026-12-15
 
@@ -36,6 +49,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.3.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.3.0
 [v1.2.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.2.0
 [v1.1.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.1.0
 [v1.0.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.0.0
