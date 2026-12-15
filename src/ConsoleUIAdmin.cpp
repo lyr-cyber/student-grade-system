@@ -231,10 +231,11 @@ void ConsoleUI::batchImportStudents() {
 
     std::vector<std::string> lines = storage::readLines(*path);
     int total = 0;
-    int success = 0;
-    int failed = 0;
     bool firstLine = true;
-    std::vector<std::string> errors;
+    std::vector<StudentRegistration> rows;
+    std::vector<int> lineNos;
+    // (文件行号, 错误信息)，最后按行号排序输出
+    std::vector<std::pair<int, std::string>> errors;
 
     for (size_t i = 0; i < lines.size(); ++i) {
         std::string line = util::trim(lines[i]);
@@ -250,42 +251,46 @@ void ConsoleUI::batchImportStudents() {
             }
         }
         ++total;
+        const int lineNo = static_cast<int>(i + 1);
         if (fields.size() < 6) {
-            errors.push_back(
-                "第 " + std::to_string(i + 1) +
-                " 行：字段不足，应为 学号|姓名|性别|年级|班级|联系方式[|初始密码]");
-            ++failed;
+            errors.emplace_back(
+                lineNo,
+                "字段不足，应为 学号|姓名|性别|年级|班级|联系方式[|初始密码]");
             continue;
         }
-        std::string studentNo = util::trim(fields[0]);
-        std::string name = util::trim(fields[1]);
-        std::string gender = normalizeGender(util::trim(fields[2]));
-        std::string gradeName = util::trim(fields[3]);
-        std::string className = util::trim(fields[4]);
-        std::string phone = util::trim(fields[5]);
-        std::string password =
-            fields.size() >= 7 ? util::trim(fields[6]) : "";
-        if (password.empty()) password = "123456";
-        try {
-            system_.addStudent(studentNo, name, gender, gradeName, className,
-                               phone, password);
-            ++success;
-        } catch (const AppException& e) {
-            errors.push_back("第 " + std::to_string(i + 1) + " 行：" +
-                             e.what());
-            ++failed;
-        }
+        StudentRegistration reg;
+        reg.studentNo = util::trim(fields[0]);
+        reg.name = util::trim(fields[1]);
+        reg.gender = normalizeGender(util::trim(fields[2]));
+        reg.gradeName = util::trim(fields[3]);
+        reg.className = util::trim(fields[4]);
+        reg.phone = util::trim(fields[5]);
+        reg.password = fields.size() >= 7 ? util::trim(fields[6]) : "";
+        if (reg.password.empty()) reg.password = "123456";
+        rows.push_back(std::move(reg));
+        lineNos.push_back(lineNo);
     }
 
     if (total == 0) {
         util::showWarning("文件中没有可导入的学生账号数据。");
         return;
     }
+
+    // 整批校验并导入，合法账号一次性落盘；失败行逐条报告
+    std::vector<std::pair<size_t, std::string>> failures;
+    int success = system_.addStudentsBatch(rows, failures);
+    for (const auto& failure : failures) {
+        errors.emplace_back(lineNos[failure.first], failure.second);
+    }
+    std::sort(errors.begin(), errors.end());
+    int failed = static_cast<int>(errors.size());
+
     if (!errors.empty()) {
         std::cout << "\n导入问题：\n";
         size_t limit = std::min<size_t>(errors.size(), 20);
         for (size_t i = 0; i < limit; ++i) {
-            std::cout << "  " << errors[i] << "\n";
+            std::cout << "  第 " << errors[i].first << " 行："
+                      << errors[i].second << "\n";
         }
         if (errors.size() > limit) {
             std::cout << "  ……其余 " << errors.size() - limit
@@ -316,10 +321,11 @@ void ConsoleUI::batchImportTeachers() {
 
     std::vector<std::string> lines = storage::readLines(*path);
     int total = 0;
-    int success = 0;
-    int failed = 0;
     bool firstLine = true;
-    std::vector<std::string> errors;
+    std::vector<TeacherRegistration> rows;
+    std::vector<int> lineNos;
+    // (文件行号, 错误信息)，最后按行号排序输出
+    std::vector<std::pair<int, std::string>> errors;
 
     for (size_t i = 0; i < lines.size(); ++i) {
         std::string line = util::trim(lines[i]);
@@ -335,40 +341,44 @@ void ConsoleUI::batchImportTeachers() {
             }
         }
         ++total;
+        const int lineNo = static_cast<int>(i + 1);
         if (fields.size() < 3) {
-            errors.push_back(
-                "第 " + std::to_string(i + 1) +
-                " 行：字段不足，应为 工号|姓名|管理班级[|联系方式][|初始密码]");
-            ++failed;
+            errors.emplace_back(
+                lineNo,
+                "字段不足，应为 工号|姓名|管理班级[|联系方式][|初始密码]");
             continue;
         }
-        std::string teacherNo = util::trim(fields[0]);
-        std::string name = util::trim(fields[1]);
-        std::string managedClass = util::trim(fields[2]);
-        std::string phone = fields.size() >= 4 ? util::trim(fields[3]) : "";
-        std::string password =
-            fields.size() >= 5 ? util::trim(fields[4]) : "";
-        if (password.empty()) password = "teacher123";
-        try {
-            system_.addTeacher(teacherNo, name, managedClass, phone,
-                               password);
-            ++success;
-        } catch (const AppException& e) {
-            errors.push_back("第 " + std::to_string(i + 1) + " 行：" +
-                             e.what());
-            ++failed;
-        }
+        TeacherRegistration reg;
+        reg.teacherNo = util::trim(fields[0]);
+        reg.name = util::trim(fields[1]);
+        reg.managedClass = util::trim(fields[2]);
+        reg.phone = fields.size() >= 4 ? util::trim(fields[3]) : "";
+        reg.password = fields.size() >= 5 ? util::trim(fields[4]) : "";
+        if (reg.password.empty()) reg.password = "teacher123";
+        rows.push_back(std::move(reg));
+        lineNos.push_back(lineNo);
     }
 
     if (total == 0) {
         util::showWarning("文件中没有可导入的教师账号数据。");
         return;
     }
+
+    // 整批校验并导入，合法账号一次性落盘；失败行逐条报告
+    std::vector<std::pair<size_t, std::string>> failures;
+    int success = system_.addTeachersBatch(rows, failures);
+    for (const auto& failure : failures) {
+        errors.emplace_back(lineNos[failure.first], failure.second);
+    }
+    std::sort(errors.begin(), errors.end());
+    int failed = static_cast<int>(errors.size());
+
     if (!errors.empty()) {
         std::cout << "\n导入问题：\n";
         size_t limit = std::min<size_t>(errors.size(), 20);
         for (size_t i = 0; i < limit; ++i) {
-            std::cout << "  " << errors[i] << "\n";
+            std::cout << "  第 " << errors[i].first << " 行："
+                      << errors[i].second << "\n";
         }
         if (errors.size() > limit) {
             std::cout << "  ……其余 " << errors.size() - limit
