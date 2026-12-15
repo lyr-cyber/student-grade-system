@@ -49,6 +49,7 @@ add_executable(sgs_tests
     tests/test_legacy_password.cpp
     tests/test_change_student_no.cpp
     tests/test_csv_export.cpp
+    tests/test_batch_account.cpp
     src/utils.cpp
     src/statistics.cpp
     src/storage.cpp
