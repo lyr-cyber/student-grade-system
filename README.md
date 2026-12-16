@@ -157,7 +157,14 @@ ctest --test-dir build --output-on-failure
     ├── parse.h / parse.cpp     导入/导出 CSV 行解析与编码
     ├── logger.h / logger.cpp   操作日志系统
     ├── statistics.h / .cpp     排名、班级统计、GPA、成绩分布
-    ├── GradeSystem.h / .cpp    核心业务、鉴权、权限校验、持久化、备份
+    ├── GradeSystem.h           业务层类声明
+    ├── GradeSystemInternal.h   业务层内部共用辅助函数（inline）
+    ├── GradeSystem.cpp         生命周期、持久化、演示数据
+    ├── GradeSystemAuth.cpp     登录认证、权限校验、密码与操作日志
+    ├── GradeSystemQueries.cpp  查询、统计数据集与报表数据
+    ├── GradeSystemStudents.cpp 学生/教师账号管理（含学号修改）
+    ├── GradeSystemGrades.cpp   成绩与科目管理、批量成绩导入
+    ├── GradeSystemBackup.cpp   数据备份与恢复
     ├── Report.h / Report.cpp   控制台报表、TXT/CSV 导出、HTML/SVG 可视化
     ├── ConsoleUI.h             界面类声明
     ├── ConsoleUIHelpers.h      界面层共用辅助函数（inline）
@@ -419,6 +426,7 @@ GPA 按科目学分加权：`Σ(绩点 × 学分) / Σ(学分)`，仅统计已�
 | v1.8.0 | 文档总结 | README 目录结构、自动化测试、版本演进说明完善，CHANGELOG 汇总全部版本 |
 | v1.9.0 | 批量导入性能优化 | 账号批量导入改为整批校验后一次性落盘，`users.txt` 写入次数由 N 次降为 1 次（O(N²) → O(N)） |
 | v1.10.0 | 统计指标增强 | 新增各科中位数、标准差与优秀率（≥90 分），以及全班整体优秀率；控制台/TXT/HTML 报表同步展示 |
+| v1.11.0 | 业务层模块化 | 1800 余行的 `GradeSystem.cpp` 按职责拆分为 6 个实现文件（核心/认证/查询/账号/成绩/备份）+ 内部辅助头文件 |
 
 ---
 
