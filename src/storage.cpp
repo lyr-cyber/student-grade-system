@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cerrno>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -18,6 +19,31 @@
 
 namespace sgs {
 namespace storage {
+
+namespace {
+
+// 原子写入用的临时文件与目标文件放在同一目录，保证改名不跨文件系统
+std::string tempSiblingPath(const std::string& path) {
+    return path + ".tmp";
+}
+
+// 用临时文件原子替换目标文件：写入中途失败时原文件保持完整，不会残留半截数据
+bool replaceWithTemp(const std::string& tempPath, const std::string& path) {
+    std::error_code ec;
+    std::filesystem::rename(tempPath, path, ec);
+    if (!ec) return true;
+    // 个别文件系统不支持覆盖式改名：删除旧文件后再重试一次
+    std::error_code ignored;
+    std::filesystem::remove(path, ignored);
+    std::filesystem::rename(tempPath, path, ec);
+    if (ec) {
+        std::filesystem::remove(tempPath, ignored);
+        return false;
+    }
+    return true;
+}
+
+}  // namespace
 
 bool ensureDir(const std::string& path) {
     if (path.empty() || path == "." || path == ".." || path == "/") {
@@ -75,18 +101,27 @@ std::vector<std::string> readLines(const std::string& path) {
 
 bool writeLines(const std::string& path,
                 const std::vector<std::string>& lines) {
-    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    const std::string tempPath = tempSiblingPath(path);
+    std::ofstream out(tempPath, std::ios::binary | std::ios::trunc);
     if (!out) return false;
     for (const auto& line : lines) {
         out << line << '\n';
     }
     out.flush();
-    return static_cast<bool>(out);
+    const bool written = static_cast<bool>(out);
+    out.close();
+    if (!written) {
+        std::error_code ec;
+        std::filesystem::remove(tempPath, ec);
+        return false;
+    }
+    return replaceWithTemp(tempPath, path);
 }
 
 void writeTextFile(const std::string& path, const std::string& content,
                    bool withBom) {
-    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    const std::string tempPath = tempSiblingPath(path);
+    std::ofstream out(tempPath, std::ios::binary | std::ios::trunc);
     if (!out) {
         throw AppException("无法创建文件：" + path);
     }
@@ -96,6 +131,13 @@ void writeTextFile(const std::string& path, const std::string& content,
     out << content;
     out.flush();
     if (!out) {
+        out.close();
+        std::error_code ec;
+        std::filesystem::remove(tempPath, ec);
+        throw AppException("写入文件失败：" + path);
+    }
+    out.close();
+    if (!replaceWithTemp(tempPath, path)) {
         throw AppException("写入文件失败：" + path);
     }
 }
