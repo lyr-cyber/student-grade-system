@@ -2,6 +2,18 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [v1.11.0] - 2026-12-15
+
+### 重构
+
+- 将 1800 余行的 `GradeSystem.cpp` 按职责拆分为 6 个实现文件：核心生命周期与持久化（`GradeSystem.cpp`）、认证与权限（`GradeSystemAuth.cpp`）、查询与统计数据集（`GradeSystemQueries.cpp`）、学生/教师账号管理（`GradeSystemStudents.cpp`）、成绩与科目管理及批量导入（`GradeSystemGrades.cpp`）、备份与恢复（`GradeSystemBackup.cpp`）
+- 抽出业务层共用辅助函数到 `GradeSystemInternal.h`（inline 实现），消除拆分后的重复代码
+- 纯行为保持重构：拆分过程零逻辑改动，82 个用例 / 544 条断言全部通过，三种角色登录与菜单验证正常
+
+### 变更
+
+- README 目录结构更新为拆分后的实际布局，版本演进表补充本版本
+
 ## [v1.10.0] - 2026-12-15
 
 ### 新增
@@ -131,6 +143,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.11.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.11.0
 [v1.10.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.10.0
 [v1.9.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.9.0
 [v1.8.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.8.0
