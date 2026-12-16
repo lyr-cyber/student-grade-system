@@ -3,7 +3,8 @@ CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -Isrc
 LDFLAGS  ?= -static -static-libgcc -static-libstdc++
 TARGET    = StudentGradeSystem.exe
 SOURCES   = src/main.cpp src/utils.cpp src/storage.cpp src/logger.cpp \
-            src/statistics.cpp src/GradeSystem.cpp src/Report.cpp \
+            src/statistics.cpp src/GradeSystem.cpp src/GradeSystemAuth.cpp \
+            src/Report.cpp \
             src/ConsoleUI.cpp src/ConsoleUIStudent.cpp \
             src/ConsoleUITeacher.cpp src/ConsoleUIAdmin.cpp src/parse.cpp \
             src/sha256.cpp
@@ -16,6 +17,7 @@ TESTS        = tests/test_main.cpp tests/test_utils.cpp \
                tests/test_batch_account.cpp
 TEST_SOURCES = $(TESTS) src/utils.cpp src/statistics.cpp src/storage.cpp \
                src/parse.cpp src/logger.cpp src/GradeSystem.cpp \
+               src/GradeSystemAuth.cpp \
                src/sha256.cpp src/Report.cpp
 TEST_TARGET  = sgs_tests.exe
 

@@ -12,6 +12,7 @@ add_executable(StudentGradeSystem
     src/logger.cpp
     src/statistics.cpp
     src/GradeSystem.cpp
+    src/GradeSystemAuth.cpp
     src/Report.cpp
     src/ConsoleUI.cpp
     src/ConsoleUIStudent.cpp
@@ -56,6 +57,7 @@ add_executable(sgs_tests
     src/parse.cpp
     src/logger.cpp
     src/GradeSystem.cpp
+    src/GradeSystemAuth.cpp
     src/sha256.cpp
     src/Report.cpp
 )
