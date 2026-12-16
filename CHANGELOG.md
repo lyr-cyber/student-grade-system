@@ -2,6 +2,18 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [v1.12.0] - 2026-12-16
+
+### 安全 / 可靠性
+
+- 数据文件写入改为「临时文件 + 原子替换」：`writeLines` / `writeTextFile` 先写同目录 `.tmp` 临时文件，成功后原子改名覆盖目标文件；写入中途失败不会把原数据文件截断成半截
+- 文件复制（备份/恢复使用）改为原子覆盖：复制失败时目标文件保持原内容不变，不再出现只写了一半的数据文件
+- 新增 4 组存储层测试：覆盖写、BOM 文本覆盖、复制失败保留原文件、无残留 `.tmp` 临时文件、目标目录不存在时干净失败
+
+### 变更
+
+- README 数据安全说明补充原子写入机制，测试规模与版本演进表同步更新
+
 ## [v1.11.0] - 2026-12-15
 
 ### 重构
@@ -143,6 +155,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.12.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.12.0
 [v1.11.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.11.0
 [v1.10.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.10.0
 [v1.9.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.9.0
