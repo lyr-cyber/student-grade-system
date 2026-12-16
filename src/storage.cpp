@@ -159,11 +159,21 @@ bool removeFile(const std::string& path) {
 bool copyFile(const std::string& from, const std::string& to) {
     std::ifstream in(from, std::ios::binary);
     if (!in) return false;
-    std::ofstream out(to, std::ios::binary | std::ios::trunc);
+    // 先复制到临时文件，成功后再原子替换目标文件：
+    // 读取或写入中途失败时，目标文件保持原内容不变（备份恢复时尤为重要）
+    const std::string tempPath = tempSiblingPath(to);
+    std::ofstream out(tempPath, std::ios::binary | std::ios::trunc);
     if (!out) return false;
     out << in.rdbuf();
     out.flush();
-    return static_cast<bool>(out) && static_cast<bool>(in);
+    const bool copied = static_cast<bool>(out) && static_cast<bool>(in);
+    out.close();
+    if (!copied) {
+        std::error_code ec;
+        std::filesystem::remove(tempPath, ec);
+        return false;
+    }
+    return replaceWithTemp(tempPath, to);
 }
 
 static std::string lowerCopy(std::string s) {
