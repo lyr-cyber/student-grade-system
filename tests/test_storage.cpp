@@ -121,3 +121,65 @@ SGS_TEST(list_file_names_filters_by_suffix_and_sorts) {
     auto none = storage::listFileNames(tmp.file("missing_dir"));
     SGS_CHECK(none.empty());
 }
+
+SGS_TEST(write_lines_overwrite_is_atomic_and_leaves_no_temp_file) {
+    TempDir tmp("atomic_write_lines");
+    std::string path = tmp.file("data.txt");
+    SGS_CHECK(storage::writeLines(path, {"old1", "old2"}));
+    // 覆盖写入：内容完全替换为新内容
+    SGS_CHECK(storage::writeLines(path, {"new1"}));
+    auto lines = storage::readLines(path);
+    SGS_CHECK_EQ(lines.size(), size_t(1));
+    SGS_CHECK_EQ(lines[0], std::string("new1"));
+    // 目录里不应残留 .tmp 临时文件
+    auto names = storage::listFileNames(tmp.path.string());
+    SGS_CHECK_EQ(names.size(), size_t(1));
+    SGS_CHECK_EQ(names[0], std::string("data.txt"));
+}
+
+SGS_TEST(write_text_file_overwrite_replaces_content_and_cleans_temp) {
+    TempDir tmp("atomic_write_text");
+    std::string path = tmp.file("report.txt");
+    storage::writeTextFile(path, "第一版内容", true);
+    storage::writeTextFile(path, "第二版", false);
+    auto lines = storage::readLines(path);
+    SGS_CHECK_EQ(lines.size(), size_t(1));
+    SGS_CHECK_EQ(lines[0], std::string("第二版"));
+    // 带 BOM 写入后读回内容不含 BOM
+    storage::writeTextFile(path, "带BOM内容", true);
+    lines = storage::readLines(path);
+    SGS_CHECK_EQ(lines.size(), size_t(1));
+    SGS_CHECK_EQ(lines[0], std::string("带BOM内容"));
+    auto names = storage::listFileNames(tmp.path.string());
+    SGS_CHECK_EQ(names.size(), size_t(1));
+    SGS_CHECK_EQ(names[0], std::string("report.txt"));
+}
+
+SGS_TEST(copy_file_overwrite_is_atomic_and_cleans_temp) {
+    TempDir tmp("atomic_copy");
+    std::string src = tmp.file("src.txt");
+    std::string dst = tmp.file("dst.txt");
+    storage::writeLines(src, {"source"});
+    storage::writeLines(dst, {"stale", "content"});
+    SGS_CHECK(storage::copyFile(src, dst));
+    auto lines = storage::readLines(dst);
+    SGS_CHECK_EQ(lines.size(), size_t(1));
+    SGS_CHECK_EQ(lines[0], std::string("source"));
+    // 源文件不存在：返回失败，且目标文件保持原内容不变
+    SGS_CHECK(!storage::copyFile(tmp.file("missing.txt"), dst));
+    lines = storage::readLines(dst);
+    SGS_CHECK_EQ(lines.size(), size_t(1));
+    SGS_CHECK_EQ(lines[0], std::string("source"));
+    // 目录中只有两个目标文件，不残留 .tmp
+    auto names = storage::listFileNames(tmp.path.string());
+    SGS_CHECK_EQ(names.size(), size_t(2));
+}
+
+SGS_TEST(write_lines_to_missing_directory_fails_cleanly) {
+    TempDir tmp("atomic_write_missing_dir");
+    std::string path = tmp.file("no_such_dir/data.txt");
+    SGS_CHECK(!storage::writeLines(path, {"x"}));
+    SGS_CHECK(!storage::fileExists(path));
+    auto names = storage::listFileNames(tmp.path.string());
+    SGS_CHECK(names.empty());
+}
