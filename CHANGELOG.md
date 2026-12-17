@@ -2,6 +2,19 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [v1.13.0] - 2026-12-16
+
+### 新增
+
+- 支持修改教师工号（登录账号）：`GradeSystem::changeTeacherNo` 级联迁移该教师的登录记录与操作日志，原工号立即失效；管理班级按班级名关联，保持不变
+- 管理员「账号管理」菜单新增「修改教师工号（级联更新登录记录/日志）」入口
+- 工号变更做格式、唯一性与权限校验，校验失败不改动任何数据；操作日志记录变更明细
+- 新增 4 组单元测试：登录记录/日志迁移、重启后持久化、输入校验、权限控制（学生/教师无权操作）
+
+### 变更
+
+- README 权限说明、功能列表、测试规模与版本演进表同步更新
+
 ## [v1.12.0] - 2026-12-16
 
 ### 安全 / 可靠性
@@ -155,6 +168,7 @@
 - 密码加盐哈希存储
 - 多方式构建：`build.bat`、CMake、Makefile
 
+[v1.13.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.13.0
 [v1.12.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.12.0
 [v1.11.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.11.0
 [v1.10.0]: https://github.com/lyr-cyber/student-grade-system/releases/tag/v1.10.0
