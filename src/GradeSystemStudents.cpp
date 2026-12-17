@@ -383,6 +383,48 @@ void GradeSystem::changeStudentNo(const std::string& oldStudentNoIn,
                               std::to_string(movedLogins) + " 条");
 }
 
+void GradeSystem::changeTeacherNo(const std::string& oldTeacherNoIn,
+                                  const std::string& newTeacherNoIn) {
+    requireAdmin();
+    const std::string oldNo = util::trim(oldTeacherNoIn);
+    const std::string newNo = util::trim(newTeacherNoIn);
+    Teacher* teacher = findTeacherMutable(oldNo);
+    if (teacher == nullptr) {
+        throw ValidationException("教师不存在：" + oldNo);
+    }
+    if (newNo == oldNo) {
+        throw ValidationException("新工号与原工号相同");
+    }
+    if (!util::isValidAccount(newNo)) {
+        throw ValidationException("工号需为 3-20 位字母、数字或下划线");
+    }
+    if (findAnyUser(newNo) != nullptr) {
+        throw ValidationException("账号已存在：" + newNo);
+    }
+
+    const std::string name = teacher->name();
+
+    // 1) 登录记录：账号列同步改为新工号
+    int movedLogins = 0;
+    for (auto& record : loginRecords_) {
+        if (record.account == oldNo) {
+            record.account = newNo;
+            ++movedLogins;
+        }
+    }
+
+    // 2) 账号本身与持久化文件（管理班级按班级名关联，不涉及工号，无需变更）
+    teacher->setAccount(newNo);
+    saveUsers();
+    saveLoginRecords();
+
+    // 3) 操作日志：历史条目改挂到新工号，并记录本次修改
+    operationLog_.renameAccount(oldNo, newNo);
+    logAction("修改工号", "教师 " + oldNo + "（" + name + "）工号改为 " +
+                              newNo + "，同步迁移登录记录 " +
+                              std::to_string(movedLogins) + " 条");
+}
+
 void GradeSystem::adminUpdateTeacher(const std::string& teacherNo,
                                      const std::string& name,
                                      const std::string& managedClass,

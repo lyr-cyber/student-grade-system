@@ -97,6 +97,9 @@ public:
     // 修改学生学号（登录账号），并级联更新成绩、登录记录与操作日志
     void changeStudentNo(const std::string& oldStudentNo,
                          const std::string& newStudentNo);
+    // 修改教师工号（登录账号），并级联更新登录记录与操作日志
+    void changeTeacherNo(const std::string& oldTeacherNo,
+                         const std::string& newTeacherNo);
     void adminUpdateTeacher(const std::string& teacherNo,
                             const std::string& name,
                             const std::string& managedClass,
