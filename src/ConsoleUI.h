@@ -62,6 +62,7 @@ private:
 
     void adminAccounts();
     void changeStudentNoFlow();
+    void changeTeacherNoFlow();
     void adminStudents();
     void adminGrades();
     void adminSubjects();

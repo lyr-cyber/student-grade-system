@@ -73,8 +73,9 @@ void ConsoleUI::adminAccounts() {
                   << "  9. 批量导入教师账号\n"
                   << " 10. 批量重置全部师生密码\n"
                   << " 11. 修改学生学号（级联更新成绩/登录记录/日志）\n"
+                  << " 12. 修改教师工号（级联更新登录记录/日志）\n"
                   << "  0. 返回\n\n";
-        int choice = util::readInt("请选择 [0-11]: ", 0, 11);
+        int choice = util::readInt("请选择 [0-12]: ", 0, 12);
         if (choice == 0) return;
         switch (choice) {
             case 1: runGuarded([&] { printAccountTable(); }); break;
@@ -106,6 +107,7 @@ void ConsoleUI::adminAccounts() {
                 });
                 break;
             case 11: runGuarded([&] { changeStudentNoFlow(); }); break;
+            case 12: runGuarded([&] { changeTeacherNoFlow(); }); break;
             default: break;
         }
     }
@@ -155,6 +157,44 @@ void ConsoleUI::changeStudentNoFlow() {
     system_.changeStudentNo(*studentNo, newNo);
     util::showSuccess("学号已修改：" + *studentNo + " → " + util::trim(newNo));
     util::showInfo("该学生请使用新学号登录，原学号已失效。");
+    util::pause();
+}
+
+void ConsoleUI::changeTeacherNoFlow() {
+    util::clearScreen();
+    util::showTitle("修改教师工号");
+    std::cout << "说明：工号即教师的登录账号。修改后，该教师的登录记录\n"
+              << "      和操作日志会一并迁移到新工号，原工号不再可用；\n"
+              << "      其管理班级保持不变。\n\n";
+    auto teacherNo = chooseTeacherNo();
+    if (!teacherNo) {
+        util::showInfo("已取消。");
+        return;
+    }
+    const Teacher* teacher = system_.findTeacher(*teacherNo);
+    if (teacher == nullptr) return;
+
+    std::cout << "\n当前教师：" << teacher->teacherNo() << "（"
+              << teacher->name() << "，管理班级 "
+              << (teacher->managedClass().empty() ? "未分配"
+                                                  : teacher->managedClass())
+              << "）\n";
+    std::string newNo = util::readLine(
+        "请输入新工号（3-20 位字母、数字或下划线，直接回车取消）: ", true);
+    if (util::trim(newNo).empty()) {
+        util::showInfo("已取消。");
+        return;
+    }
+    if (!util::readYesNo("确认将 " + teacher->teacherNo() + "（" +
+                             teacher->name() + "）的工号改为 " +
+                             util::trim(newNo) + "？",
+                         false)) {
+        util::showInfo("已取消。");
+        return;
+    }
+    system_.changeTeacherNo(*teacherNo, newNo);
+    util::showSuccess("工号已修改：" + *teacherNo + " → " + util::trim(newNo));
+    util::showInfo("该教师请使用新工号登录，原工号已失效；管理班级保持不变。");
     util::pause();
 }
 
